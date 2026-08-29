@@ -1,0 +1,6 @@
+{
+  "name": "DARTH // SYSTEM - Solo Leveling RPG Productivity & Habit Tracker",
+  "description": "Gamified RPG habit tracker and hunter leveling system featuring Google Calendar event sync and Gmail integration, Form of Truth proof verification for quests, boss battles, and study sessions, 30-day skill upgrade cycles with 90-day re-selection across IT, Communications, and specialized domains, rank-gated quests, dynamic shop pricing with under-rank surcharges and veteran discounts, global non-fictional leaderboard tournaments, international guilds, and boss encounters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

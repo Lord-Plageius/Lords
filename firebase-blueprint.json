@@ -1,0 +1,35 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profiles",
+      "description": "User RPG data, level, habits, quests, license status",
+      "fields": {
+        "email": { "type": "string", "required": true },
+        "name": { "type": "string", "required": true },
+        "level": { "type": "number" },
+        "xp": { "type": "number" },
+        "gold": { "type": "number" },
+        "tier": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "guildId": { "type": "string" },
+        "guildRole": { "type": "string" },
+        "createdAt": { "type": "string" }
+      }
+    },
+    "guilds": {
+      "title": "Hunter Guilds & Clubs",
+      "description": "Real community guilds, sigils, and bi-monthly war data",
+      "fields": {
+        "name": { "type": "string", "required": true },
+        "tag": { "type": "string", "required": true },
+        "emblem": { "type": "string" },
+        "sigilUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "focus": { "type": "string" },
+        "createdBy": { "type": "string", "required": true },
+        "createdAt": { "type": "string" }
+      }
+    }
+  }
+}
