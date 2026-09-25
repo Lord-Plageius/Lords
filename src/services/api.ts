@@ -1,4 +1,4 @@
-import { UserProfile, AuthResponse } from '../types';
+import { UserProfile, AuthResponse, LicenseKeyRecord, LicenseSecurityLog } from '../types';
 
 const TOKEN_KEY = 'darth_auth_token';
 
@@ -23,11 +23,11 @@ export const api = {
     };
   },
 
-  async register(email: string, password: string, name?: string): Promise<AuthResponse> {
+  async register(email: string, password: string, name?: string, termsAccepted: boolean = true): Promise<AuthResponse> {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ email, password, name, termsAccepted }),
     });
     const data = await res.json();
     if (data.token) this.setToken(data.token);
@@ -65,11 +65,11 @@ export const api = {
     return data;
   },
 
-  async googleAuth(email: string, name?: string, avatar?: string, verified: boolean = true): Promise<AuthResponse> {
+  async googleAuth(email: string, name?: string, avatar?: string, verified: boolean = true, termsAccepted: boolean = true): Promise<AuthResponse> {
     const res = await fetch('/api/auth/google', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, name, avatar, verified }),
+      body: JSON.stringify({ email, name, avatar, verified, termsAccepted }),
     });
     const data = await res.json();
     if (data.token) this.setToken(data.token);
@@ -116,7 +116,15 @@ export const api = {
   },
 
   // Activate Paid License Key (Unlocked by contacting 0110779908 / lord.plageius2@gmail.com and paying Ksh 400)
-  async activateLicense(activationCode: string): Promise<{ success: boolean; message?: string; user?: UserProfile; licenseKey?: string }> {
+  async activateLicense(activationCode: string): Promise<{
+    success: boolean;
+    message?: string;
+    user?: UserProfile;
+    licenseKey?: string;
+    locked?: boolean;
+    remainingAttempts?: number;
+    retryAfterSeconds?: number;
+  }> {
     const res = await fetch('/api/license/activate', {
       method: 'POST',
       headers: this.getHeaders(),
@@ -382,6 +390,140 @@ export const api = {
     });
     return res.json();
   },
+
+  // ================= ADMIN & OWNER COMMANDS =================
+  async getAdminKeys(): Promise<{
+    success: boolean;
+    totalKeys: number;
+    activeCount?: number;
+    redeemedCount?: number;
+    revokedCount?: number;
+    keys: string[];
+    allKeyRecords?: LicenseKeyRecord[];
+    securityAuditLogs?: LicenseSecurityLog[];
+    sellableBatchPriceKes: number;
+    ownerEmail: string;
+  }> {
+    const res = await fetch('/api/admin/keys', {
+      headers: this.getHeaders(),
+    });
+    return res.json();
+  },
+
+  async generateAdminKey(customKey?: string, quantity = 1): Promise<{
+    success: boolean;
+    message: string;
+    keys: string[];
+  }> {
+    const res = await fetch('/api/admin/generate-key', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ customKey, quantity }),
+    });
+    return res.json();
+  },
+
+  async revokeKey(key: string, reason?: string): Promise<{
+    success: boolean;
+    message: string;
+    record?: LicenseKeyRecord;
+  }> {
+    const res = await fetch('/api/admin/revoke-key', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ key, reason }),
+    });
+    return res.json();
+  },
+
+  async clearLockout(target?: string): Promise<{
+    success: boolean;
+    message: string;
+  }> {
+    const res = await fetch('/api/admin/clear-lockout', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ target }),
+    });
+    return res.json();
+  },
+
+  async activateGodMode(code?: string): Promise<{
+    success: boolean;
+    message: string;
+    requiresPayment?: boolean;
+    price?: number;
+    currency?: string;
+    phoneNumber?: string;
+    user?: any;
+  }> {
+    const res = await fetch('/api/god-mode/activate', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ code }),
+    });
+    return res.json();
+  },
+
+  async generateGodModeKeys(quantity = 5): Promise<{
+    success: boolean;
+    message: string;
+    keys: string[];
+  }> {
+    const res = await fetch('/api/admin/generate-god-keys', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ quantity }),
+    });
+    return res.json();
+  },
+
+  async grantVipToUser(targetEmail: string): Promise<{
+    success: boolean;
+    message: string;
+    user?: any;
+  }> {
+    const res = await fetch('/api/admin/grant-vip', {
+      method: 'POST',
+      headers: this.getHeaders(),
+      body: JSON.stringify({ targetEmail }),
+    });
+    return res.json();
+  },
+
+  async getAdminUsers(): Promise<{
+    success: boolean;
+    totalUsers: number;
+    users: any[];
+  }> {
+    const res = await fetch('/api/admin/users', {
+      headers: this.getHeaders(),
+    });
+    return res.json();
+  },
+
+  async getGoogleVerificationStatus(): Promise<{
+    success: boolean;
+    data: any;
+  }> {
+    const res = await fetch('/api/google/verification-status');
+    return res.json();
+  },
+
+  async uploadGoogleCompliance(submissionNotes?: string): Promise<{
+    success: boolean;
+    message: string;
+    referenceId: string;
+    data: any;
+  }> {
+    const res = await fetch('/api/google/upload-compliance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ submissionNotes }),
+    });
+    return res.json();
+  },
 };
+
 
 

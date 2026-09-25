@@ -6,8 +6,12 @@ export const APP_CONTACT = {
   phone: '0110779908',
   phoneFormatted: '0110 779 908',
   phoneInternational: '+254110779908',
+  paymentMethod: 'Pochi la Biashara',
+  pochiNumber: '0110779908',
+  pochiRecipient: 'Lord Plageius (0110779908)',
   email: 'lord.plageius2@gmail.com',
   priceKes: 400,
+  godModePriceKes: 250,
 };
 
 export interface StatProgress {
@@ -98,6 +102,63 @@ export interface ShopItem {
   description?: string;
 }
 
+export interface HealthPotion {
+  id: string;
+  name: string;
+  rank: HunterRank;
+  cost: number;
+  hpRestore: number;
+  description: string;
+  flavorText: string;
+  image: string;
+  requiredTier?: UserTier;
+}
+
+export const HEALTH_POTIONS_CATALOG: HealthPotion[] = [
+  {
+    id: 'potion_minor',
+    name: 'Lesser Healing Draught',
+    rank: 'E',
+    cost: 3,
+    hpRestore: 25,
+    description: 'Quickly mends minor battle wounds, restores stamina, and relieves acute battle fatigue.',
+    flavorText: 'Standard dungeon-grade alchemical brew mass-produced for frontline hunters.',
+    image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'potion_standard',
+    name: 'Vitality Health Potion',
+    rank: 'C',
+    cost: 6,
+    hpRestore: 50,
+    description: 'Concentrated regenerative elixir that accelerates tissue repair and restores solid vitality.',
+    flavorText: 'Distilled with luminescent dungeon herbs and crystallized mana droplets.',
+    image: 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    id: 'potion_greater',
+    name: 'Greater Elixir of Rejuvenation',
+    rank: 'A',
+    cost: 12,
+    hpRestore: 85,
+    description: 'Deep cellular restoration potion engineered to withstand lethal dungeon trauma and boss attacks.',
+    flavorText: 'Crafted by Master Alchemists of top guilds to preserve lives during Red Gate incursions.',
+    image: 'https://images.unsplash.com/photo-1513553404607-988bf2703777?auto=format&fit=crop&w=800&q=80',
+    requiredTier: 'paid',
+  },
+  {
+    id: 'potion_monarch',
+    name: 'Monarch Shadow Phial',
+    rank: 'S',
+    cost: 20,
+    hpRestore: 150,
+    description: 'Transcendental recovery tonic. Instantly regenerates vitality back to full maximum capacity.',
+    flavorText: 'Infused with the undying regenerative resonance of sovereign monarch essence.',
+    image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80',
+    requiredTier: 'paid',
+  },
+];
+
 export interface RedemptionRecord {
   id: string;
   name: string;
@@ -140,7 +201,11 @@ export interface UserProfile {
   name: string;
   avatar?: string;
   authProvider: 'email' | 'google' | 'guest';
+  termsAccepted?: boolean;
+  termsAcceptedAt?: string;
   tier: UserTier;
+  isGodMode?: boolean;
+  godModeUnlockedAt?: string | null;
   licenseKey?: string | null;
   paidUnlockedAt?: string | null;
   trialStartedAt?: string;
@@ -191,6 +256,7 @@ export interface UserProfile {
   punishmentLog: Array<{ date: string; text: string }>;
   redemptions: RedemptionRecord[];
   shopItems: ShopItem[];
+  consumables?: Record<string, number>; // Potions stock, e.g. { potion_minor: 3, potion_standard: 1 }
   lastVisitDate: string | null;
   questsCompletedTotal: number;
   weekendShopDiscount?: number; // e.g. 35, 20, 10 percent discount for the shop
@@ -561,9 +627,39 @@ export function canAccessBossBattles(user?: UserProfile | null): boolean {
   return isPaidUser(user);
 }
 
+export function canAccessLeaderboard(user?: UserProfile | null): boolean {
+  return isPaidUser(user);
+}
+
 export function canAccessShopItem(user: UserProfile | null, item: ShopItem): boolean {
   if (!user) return false;
   if (isPaidUser(user)) return true;
   // Free version limits to Rank D and C items only
   return item.rank === 'D' || item.rank === 'C';
+}
+
+// License Key Integrity & Management Types
+export interface LicenseKeyRecord {
+  key: string;
+  signature?: string;
+  batchId: string;
+  createdAt: string;
+  createdBy: string;
+  status: 'active' | 'redeemed' | 'revoked';
+  redeemedBy?: string;
+  redeemedAt?: string;
+  revokedAt?: string;
+  revokedReason?: string;
+  notes?: string;
+}
+
+export interface LicenseSecurityLog {
+  id: string;
+  timestamp: string;
+  ip: string;
+  email: string;
+  action: 'activation_attempt' | 'activation_success' | 'activation_blocked' | 'key_revoked' | 'tamper_detected';
+  attemptedKey?: string;
+  reason?: string;
+  severity: 'info' | 'warning' | 'critical';
 }

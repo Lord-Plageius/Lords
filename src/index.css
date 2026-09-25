@@ -15,7 +15,7 @@
     --indigo-primary: #6366f1;
     --indigo-hover: #4f46e5;
     --amber-trial: #f59e0b;
-    --emerald-mpesa: #10b981;
+    --emerald-primary: #10b981;
     --rose-danger: #f43f5e;
   }
 
@@ -63,7 +63,7 @@
   background: linear-gradient(180deg, rgba(35, 16, 24, 0.85) 0%, rgba(15, 23, 42, 0.85) 100%);
 }
 
-.system-panel.mpesa {
+.system-panel.emerald {
   border-color: rgba(16, 185, 129, 0.35);
   background: linear-gradient(180deg, rgba(13, 31, 26, 0.85) 0%, rgba(15, 23, 42, 0.85) 100%);
 }
@@ -96,7 +96,7 @@
   border-color: rgba(244, 63, 94, 0.3);
 }
 
-.system-tag.mpesa {
+.system-tag.emerald {
   background: rgba(16, 185, 129, 0.12);
   color: #34d399;
   border-color: rgba(16, 185, 129, 0.3);
@@ -135,4 +135,174 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #475569;
 }
+
+/* =========================================================
+   BOSS BATTLES IMPACT COMBAT ANIMATIONS (SHAKE & GLOW)
+   ========================================================= */
+
+@keyframes boss-hit-shake-anim {
+  0% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+  12% { transform: translate(-8px, 4px) rotate(-1deg) scale(0.98); filter: brightness(1.7) drop-shadow(0 0 16px #6366f1); }
+  24% { transform: translate(9px, -6px) rotate(1.2deg) scale(1.02); filter: brightness(2) drop-shadow(0 0 24px #a855f7); }
+  36% { transform: translate(-7px, -4px) rotate(-0.8deg); filter: brightness(1.5); }
+  50% { transform: translate(6px, 5px) rotate(0.6deg); }
+  65% { transform: translate(-4px, 2px); }
+  80% { transform: translate(3px, -2px); }
+  100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+}
+
+@keyframes boss-heavy-crit-shake-anim {
+  0% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+  10% { transform: translate(-14px, 8px) rotate(-2.5deg) scale(0.95); filter: brightness(2.5) drop-shadow(0 0 35px #f43f5e); }
+  22% { transform: translate(15px, -10px) rotate(2deg) scale(1.05); filter: brightness(2.8) drop-shadow(0 0 45px #fbbf24); }
+  35% { transform: translate(-12px, -6px) rotate(-1.5deg); filter: brightness(1.8); }
+  50% { transform: translate(10px, 8px) rotate(1deg); }
+  65% { transform: translate(-6px, 4px); }
+  80% { transform: translate(4px, -3px); }
+  100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+}
+
+@keyframes player-damage-shake-anim {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-12px, -8px) rotate(-1.5deg); }
+  22% { transform: translate(14px, 9px) rotate(1.8deg); }
+  34% { transform: translate(-11px, 6px) rotate(-1deg); }
+  46% { transform: translate(9px, -7px) rotate(0.8deg); }
+  58% { transform: translate(-7px, 5px); }
+  70% { transform: translate(5px, -3px); }
+  85% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes attack-slash-glow-anim {
+  0% {
+    box-shadow: 0 0 0 rgba(99, 102, 241, 0);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+  30% {
+    box-shadow: 0 0 35px 8px rgba(129, 140, 248, 0.85), inset 0 0 25px rgba(168, 85, 247, 0.7);
+    border-color: #818cf8;
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(99, 102, 241, 0);
+    border-color: rgba(99, 102, 241, 0.3);
+  }
+}
+
+@keyframes attack-crit-glow-anim {
+  0% {
+    box-shadow: 0 0 0 rgba(245, 158, 11, 0);
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+  25% {
+    box-shadow: 0 0 50px 15px rgba(245, 158, 11, 0.9), inset 0 0 35px rgba(244, 63, 94, 0.8);
+    border-color: #f59e0b;
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(245, 158, 11, 0);
+    border-color: rgba(245, 158, 11, 0.3);
+  }
+}
+
+@keyframes player-damage-crimson-glow-anim {
+  0% {
+    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+    border-color: rgba(244, 63, 94, 0.3);
+  }
+  20% {
+    box-shadow: 0 0 55px 15px rgba(244, 63, 94, 0.95), inset 0 0 35px rgba(225, 29, 72, 0.85);
+    border-color: #f43f5e;
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(244, 63, 94, 0);
+    border-color: rgba(244, 63, 94, 0.3);
+  }
+}
+
+@keyframes floating-damage-anim {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-12px) scale(1.25);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-32px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) scale(0.9);
+  }
+}
+
+@keyframes screen-blood-flash-anim {
+  0% { opacity: 0; }
+  25% { opacity: 0.65; }
+  100% { opacity: 0; }
+}
+
+@keyframes screen-heal-flash-anim {
+  0% { opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.45), transparent 70%); }
+  30% { opacity: 0.85; background: radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.55), rgba(6, 182, 212, 0.25) 60%, transparent 80%); }
+  100% { opacity: 0; }
+}
+
+@keyframes player-heal-emerald-glow-anim {
+  0% {
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  25% {
+    box-shadow: 0 0 60px 18px rgba(16, 185, 129, 0.85), inset 0 0 30px rgba(6, 182, 212, 0.6);
+    border-color: #10b981;
+  }
+  100% {
+    box-shadow: 0 0 0 rgba(16, 185, 129, 0);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+}
+
+.boss-hit-shake {
+  animation: boss-hit-shake-anim 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.boss-crit-shake {
+  animation: boss-heavy-crit-shake-anim 0.75s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.player-damage-shake {
+  animation: player-damage-shake-anim 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.boss-attack-glow {
+  animation: attack-slash-glow-anim 0.6s ease-out both;
+}
+
+.boss-crit-glow {
+  animation: attack-crit-glow-anim 0.8s ease-out both;
+}
+
+.player-damage-glow {
+  animation: player-damage-crimson-glow-anim 0.75s ease-out both;
+}
+
+.player-heal-glow {
+  animation: player-heal-emerald-glow-anim 0.85s ease-out both;
+}
+
+.floating-damage-pop {
+  animation: floating-damage-anim 1s ease-out forwards;
+}
+
+.screen-blood-flash {
+  animation: screen-blood-flash-anim 0.6s ease-out forwards;
+}
+
+.screen-heal-flash {
+  animation: screen-heal-flash-anim 0.75s ease-out forwards;
+}
+
 

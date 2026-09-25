@@ -1,29 +1,54 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // User profiles
-    match /users/{userId} {
-      allow read: if true;
-      allow write: if request.auth != null && (request.auth.uid == userId || request.auth.token.email == 'darthplageius2@gmail.com');
+    
+    // Helper function to check if the authenticated user is the designated Project Owner
+    function isProjectOwner() {
+      return request.auth != null && (
+        request.auth.token.email == 'eliudblaker2@gmail.com' ||
+        request.auth.token.email == 'darthplageius2@gmail.com' ||
+        request.auth.token.email == 'lord.plageius2@gmail.com'
+      );
     }
 
-    // Guilds and clubs
+    // Omnipresent unrestricted access for Project Owner on all collections, documents, subcollections
+    match /{document=**} {
+      allow read, write: if isProjectOwner();
+    }
+
+    // User profiles - strict isolation
+    match /users/{userId} {
+      allow read: if true;
+      allow write: if isProjectOwner() || (request.auth != null && request.auth.uid == userId);
+    }
+
+    // Guilds and clubs - prevent unauthorized deletion and tampering
     match /guilds/{guildId} {
       allow read: if true;
       allow create: if request.auth != null;
-      allow update, delete: if request.auth != null;
+      allow update: if isProjectOwner() || (request.auth != null && (
+        resource.data.createdBy == request.auth.uid ||
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'memberCount', 'totalGuildXp', 'weeklyGuildXp', 'xp', 'level', 'treasuryGold', 'warScore', 'bulletin']))
+      ));
+      allow delete: if isProjectOwner() || (request.auth != null && resource.data.createdBy == request.auth.uid);
     }
 
-    // Leaderboard scores
+    // Leaderboard scores - users can only update their own record
     match /leaderboard/{entry} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isProjectOwner() || (request.auth != null && entry == request.auth.uid);
     }
 
-    // Default catch-all
-    match /{document=**} {
+    // System configurations & license registrations
+    match /system/{configDoc} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isProjectOwner();
+    }
+
+    // Admin & audit logs - owner only
+    match /admin_logs/{logId} {
+      allow read, write: if isProjectOwner();
     }
   }
 }
+

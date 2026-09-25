@@ -42,16 +42,19 @@ export const DailyCheckInModal: React.FC<DailyCheckInModalProps> = ({
   const todayKey = new Date().toDateString();
   const yesterdayKey = new Date(Date.now() - 864e5).toDateString();
   const alreadyCheckedInToday = user.lastCheckInDate === todayKey;
+  const missedDay = Boolean(
+    user.lastCheckInDate &&
+    user.lastCheckInDate !== todayKey &&
+    user.lastCheckInDate !== yesterdayKey
+  );
 
-  // Calculate projected streak
+  // Calculate projected streak: strictly day-to-day, resets to 1 if missed even a single day
   let currentStreak = user.loginStreak || 1;
   if (!alreadyCheckedInToday) {
     if (user.lastCheckInDate === yesterdayKey) {
       currentStreak = (user.loginStreak || 0) + 1;
-    } else if (user.lastCheckInDate) {
-      currentStreak = 1; // reset streak if missed a day
     } else {
-      currentStreak = 1; // first check-in
+      currentStreak = 1; // reset streak if missed a day or first check-in
     }
   }
 
@@ -135,6 +138,13 @@ export const DailyCheckInModal: React.FC<DailyCheckInModalProps> = ({
             "{quote}"
           </p>
         </div>
+
+        {missedDay && (
+          <div className="mb-4 p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center gap-2 text-rose-300 text-xs font-mono">
+            <span className="w-2 h-2 rounded-full bg-rose-400 shrink-0 animate-ping" />
+            <span>Streak Reset: Missed yesterday's check-in. The System restarted your streak at Day 1.</span>
+          </div>
+        )}
 
         {/* Current Streak & Stats Highlight */}
         <div className="grid grid-cols-3 gap-3 mb-5">

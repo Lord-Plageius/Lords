@@ -3,10 +3,20 @@ import dragonImg from '../assets/images/boss_shadow_dragon_1787506781588.jpg';
 import sanctuaryImg from '../assets/images/rest_shop_sanctuary_1787506797769.jpg';
 import habitTrainingImg from '../assets/images/habit_awakening_ritual_1787506810978.jpg';
 import sigilLogoImg from '../assets/images/darth_system_sigil_1787907039810.jpg';
+import huntersBossesClashImg from '../assets/images/hunters_bosses_clash_1789136342916.jpg';
+import guildClashCoverImg from '../assets/images/guild_clash_cover_1789136366883.jpg';
+import instaReelCoverImg from '../assets/images/insta_reel_cover_1789137020448.jpg';
+import instaPostCoverImg from '../assets/images/insta_post_cover_1789137033762.jpg';
 
 export const ART_ASSETS = {
   logo: {
     sigil: sigilLogoImg,
+  },
+  covers: {
+    huntersBossesClash: huntersBossesClashImg,
+    guildClashCover: guildClashCoverImg,
+    instagramReels9x16: instaReelCoverImg,
+    instagramSquare1x1: instaPostCoverImg,
   },
   bosses: {
     igris: igrisImg,

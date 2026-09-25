@@ -416,6 +416,29 @@ class SoundEngine {
           });
           break;
         }
+        // --- 14. CONSUMABLE HEALTH POTION DRINK (Restorative Alchemical Sparkle & Rejuvenation) ---
+        case 'potionDrink': {
+          // Ascending restorative pentatonic glissando with bubble modulation
+          const notes = [329.63, 415.3, 493.88, 659.25, 830.61, 987.77]; // E4, G#4, B4, E5, G#5, B5
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const tStart = now + idx * 0.055;
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, tStart);
+            osc.frequency.exponentialRampToValueAtTime(freq * 1.06, tStart + 0.3);
+
+            gain.gain.setValueAtTime(0.001, tStart);
+            gain.gain.linearRampToValueAtTime(0.22, tStart + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, tStart + 0.45);
+
+            osc.connect(gain);
+            gain.connect(masterGain);
+            osc.start(tStart);
+            osc.stop(tStart + 0.5);
+          });
+          break;
+        }
       }
     } catch (err) {
       console.warn('Sound playback error:', err);
@@ -436,6 +459,7 @@ export type SoundPreset =
   | 'pomodoroBell'
   | 'checkIn'
   | 'glitchBuzz'
-  | 'truthVerification';
+  | 'truthVerification'
+  | 'potionDrink';
 
 export const sound = new SoundEngine();

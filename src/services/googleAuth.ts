@@ -37,12 +37,20 @@ export const WORKSPACE_SCOPES = [
   'https://www.googleapis.com/auth/calendar.settings.readonly',
 ];
 
-const provider = new GoogleAuthProvider();
-// Add all configured scopes to the provider
-WORKSPACE_SCOPES.forEach((scope) => {
-  provider.addScope(scope);
+// Standard Google Auth Provider for clean login without restricted CASA scopes
+export const basicGoogleProvider = new GoogleAuthProvider();
+basicGoogleProvider.addScope('profile');
+basicGoogleProvider.addScope('email');
+basicGoogleProvider.setCustomParameters({
+  prompt: 'select_account',
 });
-provider.setCustomParameters({
+
+// Dedicated Google Workspace Provider for Calendar & Gmail integration
+export const workspaceProvider = new GoogleAuthProvider();
+WORKSPACE_SCOPES.forEach((scope) => {
+  workspaceProvider.addScope(scope);
+});
+workspaceProvider.setCustomParameters({
   prompt: 'select_account consent',
   access_type: 'offline',
 });
@@ -91,14 +99,37 @@ export const initGoogleAuth = (
   });
 };
 
-// Must be called from a button click or user interaction
+/**
+ * Standard Google Sign-In for User Authentication.
+ * Requests only standard profile & email scopes.
+ * Bypasses restricted CASA scope blocks and works smoothly in browser.
+ */
+export const signInWithGoogle = async (): Promise<{
+  user: User;
+  idToken?: string;
+} | null> => {
+  try {
+    isSigningIn = true;
+    const result = await signInWithPopup(auth, basicGoogleProvider);
+    cachedGoogleUser = result.user;
+    notifyAuthSubscribers();
+    return { user: result.user };
+  } catch (error: any) {
+    console.warn('Standard Google popup error:', error);
+    throw error;
+  } finally {
+    isSigningIn = false;
+  }
+};
+
+// Must be called from a button click or user interaction for Workspace APIs
 export const signInWithGoogleWorkspace = async (): Promise<{
   user: User;
   accessToken: string;
 } | null> => {
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(auth, workspaceProvider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
     if (!credential?.accessToken) {
       throw new Error('Failed to retrieve Google Workspace access token from authentication.');

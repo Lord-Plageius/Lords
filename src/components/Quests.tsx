@@ -35,7 +35,7 @@ import {
   isRankUnlocked,
   RANK_ORDER,
 } from '../types';
-import { RANKED_QUEST_POOLS, getQuestsForRank, RankQuestTemplate } from '../data/rankQuests';
+import { getQuestsForRank } from '../data/rankQuests';
 import { AntiCheat } from '../utils/antiCheat';
 import { sound } from '../utils/soundEffects';
 import { TruthVerificationModal } from './TruthVerificationModal';
@@ -69,9 +69,6 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
   const [customTitle, setCustomTitle] = useState('');
   const [customStat, setCustomStat] = useState<StatKey>('willpower');
   const [customDiff, setCustomDiff] = useState<'Easy' | 'Medium' | 'Hard'>('Medium');
-  const [inspectRank, setInspectRank] = useState<HunterRank>(
-    user?.difficulty || getRankFromLevel(user?.level || 1)
-  );
   const [verificationQuest, setVerificationQuest] = useState<Quest | null>(null);
   const [truthLogModalOpen, setTruthLogModalOpen] = useState(false);
   const [calendarSyncNotice, setCalendarSyncNotice] = useState<string | null>(null);
@@ -92,22 +89,18 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
     }
   };
 
+  const hunterSkills = (user?.targetSkills && user.targetSkills.length > 0)
+    ? user.targetSkills
+    : (user?.currentLearning ? [user.currentLearning] : ['Technical Mastery', 'Tactical Problem Solving']);
+
   const currentRank: HunterRank = user?.difficulty || getRankFromLevel(user?.level || 1);
   const rankMultiplier = RANK_SCALE_MULTIPLIER[currentRank] || 1.0;
   const rankInfo = getRankDetails(currentRank);
 
-  const handleSetRank = (rank: HunterRank) => {
-    if (!user) return;
-    const maxUnlockedRank = getRankFromLevel(user.level || 1);
-    if (!isRankUnlocked(maxUnlockedRank, rank)) {
-      sound.play('glitchBuzz');
-      alert(`System Protocol: Rank ${rank} is locked. You must reach Level ${getRankFloorLevel(rank)} to unlock this rank.`);
-      return;
-    }
-    sound.play('uiClick');
-    onUpdateUser({ difficulty: rank });
-    setInspectRank(rank);
-  };
+  // Today's alternating track calculation
+  const dayNumber = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
+  const trackIndex = Math.abs(dayNumber) % 3;
+  const trackName = trackIndex === 0 ? 'Alpha (Mastery & Physical)' : trackIndex === 1 ? 'Beta (Friction & Endurance)' : 'Gamma (Sprint & Fortitude)';
 
   // Open Form of Truth verification modal instead of instant silent check-off
   const handleCompleteQuest = (quest: Quest) => {
@@ -199,7 +192,7 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
   const handleGenerateRankQuests = () => {
     if (!user) return;
     sound.play('uiClick');
-    const newRankQuests = getQuestsForRank(currentRank, 4);
+    const newRankQuests = getQuestsForRank(currentRank, hunterSkills, 4);
 
     // Keep existing uncompleted custom quests, replace default daily quests
     const existingCustom = (user.quests || []).filter(
@@ -208,32 +201,6 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
 
     onUpdateUser({
       quests: [...newRankQuests, ...existingCustom],
-    });
-  };
-
-  const handleAddTemplateAsActive = (tpl: RankQuestTemplate) => {
-    if (!user) return;
-    if (!isRankUnlocked(currentRank, tpl.rank)) {
-      sound.play('glitchBuzz');
-      alert(`System Rank Security: You are Rank ${currentRank}. You cannot accept Rank ${tpl.rank} missions until you rank up!`);
-      return;
-    }
-
-    sound.play('uiClick');
-    const newQuest: Quest = {
-      id: 'q_' + Date.now() + '_' + Math.random().toString(36).substr(2, 4),
-      title: `[Rank ${tpl.rank}] ${tpl.title}`,
-      cat: tpl.cat,
-      stat: tpl.stat,
-      diff: tpl.diff,
-      xp: tpl.xp,
-      gold: tpl.gold,
-      type: 'daily',
-      done: false,
-    };
-
-    onUpdateUser({
-      quests: [newQuest, ...(user.quests || [])],
     });
   };
 
@@ -278,21 +245,20 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
 
   const activeQuests = user?.quests || [];
   const completedCount = activeQuests.filter((q) => q.done).length;
-  const inspectPool = RANKED_QUEST_POOLS[inspectRank] || [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0 shadow-lg shadow-indigo-500/10">
-            <Target className="w-6 h-6" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0 shadow-lg shadow-indigo-500/10">
+            <Target className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <h2 className="font-display text-2xl font-bold text-white tracking-tight">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white tracking-tight">
               Ranked Daily Quests
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
               As you rank up (E → S), quests become tougher, demanding greater physical, cognitive, and discipline feats.
             </p>
           </div>
@@ -302,7 +268,7 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => setTruthLogModalOpen(true)}
-            className="py-2 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-indigo-300 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-colors"
+            className="py-1.5 px-3 sm:py-2 sm:px-3.5 rounded-lg sm:rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-indigo-300 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-sm transition-colors"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-400" />
             <span>Truth Codex ({user?.truthLogs?.length || 0})</span>
@@ -310,7 +276,7 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
 
           <button
             onClick={handleGenerateRankQuests}
-            className="py-2 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-indigo-950/40 transition-colors"
+            className="py-1.5 px-3 sm:py-2 sm:px-3.5 rounded-lg sm:rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-indigo-950/40 transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Generate Rank {currentRank} Quests</span>
@@ -318,50 +284,34 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
         </div>
       </div>
 
-      {/* Rank Scaling Indicator Banner */}
-      <div className="system-panel p-4 sm:p-5 border-amber-500/30 bg-gradient-to-r from-slate-900 via-slate-900/95 to-amber-950/20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono uppercase text-amber-400 font-bold flex items-center gap-1.5">
-              <Zap className="w-4 h-4" />
-              Active Hunter Standing: Rank {currentRank} ({rankInfo.title})
-            </span>
+      {/* Daily Alternating Skills Protocol Banner */}
+      <div className="system-panel p-3 sm:p-3.5 border-indigo-500/30 bg-gradient-to-r from-slate-900/90 via-indigo-950/20 to-slate-900/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+            <Zap className="w-4 h-4" />
           </div>
-
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="text-slate-400">Quest XP Multiplier:</span>
-            <span className="text-amber-400 font-black px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40">
-              {rankMultiplier}x
-            </span>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-mono uppercase text-indigo-300 font-bold">
+                Daily Alternating Protocol: {trackName}
+              </span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-indigo-950/80 border border-indigo-500/40 text-indigo-300">
+                Rank {currentRank} ({rankMultiplier}x XP)
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Active Focus: <span className="text-white font-medium">{hunterSkills.join(', ')}</span>. Quests cycle systematically between technical execution, physical conditioning, and willpower.
+            </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-          {RANK_ORDER.map((r) => {
-            const isSelected = currentRank === r;
-            const rData = getRankDetails(r);
-            const mult = RANK_SCALE_MULTIPLIER[r];
-
-            return (
-              <button
-                key={r}
-                onClick={() => handleSetRank(r)}
-                className={`p-2.5 rounded-xl border text-center transition-all ${
-                  isSelected
-                    ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-md ring-1 ring-amber-400/50'
-                    : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-white hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-center gap-1">
-                  <span className="font-mono text-xs font-black">Rank {r}</span>
-                </div>
-                <span className="text-[10px] font-mono block mt-0.5 opacity-80">
-                  {mult}x XP | {r === 'E' ? 'Baseline' : r === 'S' ? 'Extreme' : 'Tougher'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <button
+          onClick={handleGenerateRankQuests}
+          className="self-start sm:self-auto py-1.5 px-3 rounded-lg bg-indigo-600/30 hover:bg-indigo-600 border border-indigo-500/40 text-indigo-200 hover:text-white font-mono text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-colors shrink-0"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Alternate Daily Track</span>
+        </button>
       </div>
 
       {/* Active Quests Grid */}
@@ -390,10 +340,10 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5">
           {activeQuests.length === 0 && (
-            <div className="col-span-full system-panel p-8 text-center text-slate-400">
-              <Target className="w-8 h-8 mx-auto text-slate-600 mb-2" />
+            <div className="col-span-full system-panel p-6 sm:p-8 text-center text-slate-400">
+              <Target className="w-7 h-7 sm:w-8 sm:h-8 mx-auto text-slate-600 mb-2" />
               <p className="text-sm font-semibold text-white">No active quests in your dispatch log.</p>
               <p className="text-xs text-slate-500 mt-1">
                 Click "Generate Rank {currentRank} Quests" or pick from the Rank Mission Codex below.
@@ -404,16 +354,16 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
           {activeQuests.map((quest) => (
             <div
               key={quest.id}
-              className={`system-panel p-4 sm:p-5 flex flex-col justify-between transition-all ${
+              className={`system-panel p-3 sm:p-4 flex flex-col justify-between transition-all ${
                 quest.done
                   ? 'opacity-60 border-slate-800 bg-slate-950/80'
                   : 'border-slate-800/90 bg-slate-900/90 hover:border-indigo-500/40 shadow-sm'
               }`}
             >
               <div>
-                <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                <div className="flex flex-wrap items-center gap-1.5 mb-2">
                   <span
-                    className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded-md font-bold ${
+                    className={`text-[9px] sm:text-[10px] font-mono uppercase px-1.5 py-0.5 rounded-md font-bold ${
                       quest.type === 'emergency'
                         ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
                         : 'bg-indigo-500/15 text-indigo-300 border border-indigo-500/30'
@@ -423,21 +373,21 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
                   </span>
 
                   {quest.stat && STATS_MAP[quest.stat] && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
+                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
                       {STATS_MAP[quest.stat].icon} {STATS_MAP[quest.stat].label}
                     </span>
                   )}
 
                   {quest.diff && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                    <span className="text-[9px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30 text-amber-300">
                       {quest.diff}
                     </span>
                   )}
                 </div>
 
-                <h4 className="font-bold text-sm text-white mt-1 leading-snug">{quest.title}</h4>
+                <h4 className="font-bold text-xs sm:text-sm text-white mt-0.5 leading-snug">{quest.title}</h4>
 
-                <div className="flex items-center gap-4 mt-3 pt-2.5 border-t border-slate-800/80 text-xs font-mono">
+                <div className="flex items-center gap-3 mt-2 pt-2 border-t border-slate-800/80 text-[11px] sm:text-xs font-mono">
                   <span className="text-indigo-400">
                     +<strong className="text-white">{quest.xp}</strong> XP
                   </span>
@@ -447,12 +397,12 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
                 </div>
               </div>
 
-              <div className="mt-4 pt-2 flex items-center gap-2">
+              <div className="mt-3 pt-2 flex items-center gap-1.5 sm:gap-2">
                 {!quest.done ? (
                   <>
                     <button
                       onClick={() => handleCompleteQuest(quest)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                      className="flex-1 py-1.5 px-2.5 sm:py-2 sm:px-3 rounded-lg sm:rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Complete Mission</span>
@@ -460,20 +410,20 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
                     <button
                       onClick={() => handleSyncQuestCalendar(quest)}
                       title="Sync to Google Calendar (Time Block)"
-                      className="py-2 px-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono text-xs uppercase transition-colors"
+                      className="py-1.5 px-2 sm:py-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 font-mono text-xs uppercase transition-colors"
                     >
                       <CalendarDays className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => handleFailQuest(quest)}
                       title="Fail Quest (HP & XP Penalty)"
-                      className="py-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono text-xs uppercase transition-colors"
+                      className="py-1.5 px-2 sm:py-2 sm:px-2.5 rounded-lg sm:rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 font-mono text-xs uppercase transition-colors"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                     </button>
                   </>
                 ) : (
-                  <div className="w-full text-center py-2 text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 rounded-xl flex items-center justify-center gap-1.5">
+                  <div className="w-full text-center py-1.5 sm:py-2 text-[11px] sm:text-xs font-mono font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 rounded-lg sm:rounded-xl flex items-center justify-center gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>Cleared & Rewards Claimed</span>
                   </div>
@@ -481,98 +431,6 @@ export const Quests: React.FC<QuestsProps> = ({ user, onUpdateUser }) => {
               </div>
             </div>
           ))}
-        </div>
-      </div>
-
-      {/* Rank Mission Codex: Shows How Quests Scale Tougher with Higher Ranks */}
-      <div className="system-panel p-5 sm:p-6 border-slate-800 bg-slate-900/70">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="system-tag text-xs">Rank Mission Codex</span>
-              <span className="text-xs font-mono text-indigo-400">Scale Hierarchy</span>
-            </div>
-            <p className="text-xs text-slate-400 mt-1">
-              Inspect quest pools for each rank tier. Quests scale from standard daily routines (Rank E) up to extreme monarch trials (Rank S).
-            </p>
-          </div>
-
-          <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-            {RANK_ORDER.map((r) => (
-              <button
-                key={r}
-                onClick={() => {
-                  sound.play('uiClick');
-                  setInspectRank(r);
-                }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
-                  inspectRank === r
-                    ? 'bg-indigo-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Rank {r}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {inspectPool.map((tpl, i) => {
-            const isUnlocked = isRankUnlocked(currentRank, tpl.rank);
-
-            return (
-              <div
-                key={`${tpl.rank}-${i}-${tpl.title}`}
-                className={`p-3.5 rounded-xl border flex flex-col justify-between transition-all ${
-                  isUnlocked
-                    ? 'bg-slate-950/80 border-slate-800'
-                    : 'bg-slate-950/50 border-slate-850 opacity-75'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
-                        isUnlocked
-                          ? 'bg-slate-900 text-amber-300 border border-amber-500/30'
-                          : 'bg-rose-950/40 text-rose-300 border border-rose-500/30'
-                      }`}
-                    >
-                      Rank {tpl.rank}
-                    </span>
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {STATS_MAP[tpl.stat]?.icon} {STATS_MAP[tpl.stat]?.label}
-                    </span>
-                  </div>
-                  <h5 className="font-bold text-xs text-white leading-snug">{tpl.title}</h5>
-                  <p className="text-[11px] text-slate-400 mt-1">{tpl.objectiveRequirement}</p>
-                  <div className="flex items-center gap-3 mt-2 text-[11px] font-mono">
-                    <span className="text-indigo-400">+{tpl.xp} XP</span>
-                    <span className="text-amber-400">+{tpl.gold} G</span>
-                    <span className="text-slate-500 text-[10px]">({tpl.diff})</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 pt-2 border-t border-slate-850">
-                  {isUnlocked ? (
-                    <button
-                      onClick={() => handleAddTemplateAsActive(tpl)}
-                      className="w-full py-1.5 px-2 rounded-lg bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white text-[11px] font-mono font-bold uppercase transition-colors flex items-center justify-center gap-1"
-                    >
-                      <Plus className="w-3 h-3" />
-                      <span>Accept Mission</span>
-                    </button>
-                  ) : (
-                    <div className="w-full py-1.5 px-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-500 text-[10px] font-mono font-bold uppercase flex items-center justify-center gap-1 cursor-not-allowed">
-                      <Lock className="w-3 h-3 text-rose-400" />
-                      <span>Locked (Requires Rank {tpl.rank})</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
         </div>
       </div>
 

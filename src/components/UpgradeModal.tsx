@@ -18,6 +18,7 @@ import {
 import confetti from 'canvas-confetti';
 import { api } from '../services/api';
 import { UserProfile, APP_CONTACT } from '../types';
+import { PaymentQrCode } from './PaymentQrCode';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -40,6 +41,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [isLocked, setIsLocked] = useState(false);
 
   if (!isOpen) return null;
 
@@ -65,7 +67,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activationCode.trim()) return;
+    if (!activationCode.trim() || isLocked) return;
     setErrorMessage(null);
     setLoading(true);
 
@@ -76,6 +78,9 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         triggerConfetti();
         onPaymentSuccess(res.user);
       } else {
+        if (res.locked) {
+          setIsLocked(true);
+        }
         setErrorMessage(
           res.message ||
             'Invalid license code. Please contact 0110779908 or lord.plageius2@gmail.com to obtain your activation key after paying Ksh 400.'
@@ -89,28 +94,28 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-      <div className="system-panel w-full max-w-xl p-6 sm:p-7 text-white relative animate-fadein max-h-[92vh] overflow-y-auto shadow-2xl border-slate-800">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/85 backdrop-blur-md">
+      <div className="system-panel w-full max-w-xl p-4 sm:p-6 md:p-7 text-white relative animate-fadein max-h-[92vh] overflow-y-auto shadow-2xl border-slate-800">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-400 hover:text-white text-xs font-mono px-2 py-1 rounded-md hover:bg-slate-800 transition-colors"
+          className="absolute top-3 right-3 sm:top-4 sm:right-4 text-slate-400 hover:text-white text-xs font-mono px-2 py-1 rounded-md hover:bg-slate-800 transition-colors"
         >
           ✕ CLOSE
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3.5 mb-4">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 shadow-lg shadow-amber-500/10">
-            <Zap className="w-6 h-6" />
+        <div className="flex items-center gap-3 mb-3 sm:mb-4">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0 shadow-lg shadow-amber-500/10">
+            <Zap className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-[10px] tracking-widest uppercase text-amber-400 font-bold px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30">
+              <span className="font-mono text-[9px] sm:text-[10px] tracking-widest uppercase text-amber-400 font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-amber-500/10 border border-amber-500/30">
                 FULL SYSTEM UPGRADE
               </span>
-              <span className="text-[10px] font-mono text-slate-400">OFFICIAL PAID EDITION</span>
+              <span className="text-[9px] sm:text-[10px] font-mono text-slate-400">OFFICIAL PAID EDITION</span>
             </div>
-            <h2 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white mt-1">
+            <h2 className="font-display text-lg sm:text-xl md:text-2xl font-bold tracking-tight text-white mt-0.5 sm:mt-1">
               Unlock Paid Version (All Fields Open)
             </h2>
           </div>
@@ -171,28 +176,62 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </div>
         </div>
 
-        {/* Instructions to Contact for Ksh 400 */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-indigo-500/30 space-y-3.5 mb-5 shadow-lg">
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-mono font-bold">
-              1
-            </span>
-            <h3 className="font-display text-sm font-bold text-white uppercase tracking-wide">
-              How to Get The Paid Version & App Download:
-            </h3>
+        {/* Step 1: Payment Instructions & Dynamic QR Code */}
+        <div className="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-indigo-500/30 space-y-4 mb-5 shadow-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-xs font-mono font-bold shrink-0">
+                1
+              </span>
+              <h3 className="font-display text-sm font-bold text-white uppercase tracking-wide">
+                Pay via Pochi la Biashara (0110779908)
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-mono text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md font-bold uppercase">
+                POCHI LA BIASHARA: 0110779908
+              </span>
+            </div>
           </div>
 
-          <p className="text-xs text-slate-300 leading-relaxed">
-            To access the complete version with all fields open and receive the app download delivered to your email, contact the developer via phone or email and complete the <strong className="text-amber-400">Ksh 400</strong> payment:
+          {/* License Details */}
+          <div className="p-3.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-center justify-between">
+            <div>
+              <div className="font-mono text-xs font-bold text-white flex items-center gap-1.5">
+                <span>Paid Version License</span>
+                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
+                  Lifetime VIP
+                </span>
+              </div>
+              <div className="text-[11px] text-slate-300 mt-0.5">
+                Unlocks all specialized domains, exports, priority guilds & continuous progression
+              </div>
+            </div>
+            <div className="font-mono font-black text-amber-400 text-base">Ksh {APP_CONTACT.priceKes}</div>
+          </div>
+
+          <p className="text-xs text-slate-300 leading-relaxed font-sans">
+            For all payments, please pay to <strong className="text-amber-400 font-mono">Pochi la Biashara no 0110779908</strong>. Scan the dynamic QR code below with your phone camera or payment scanner to load the exact payment details instantly:
           </p>
+
+          {/* DYNAMIC QR CODE COMPONENT */}
+          <PaymentQrCode
+            amount={APP_CONTACT.priceKes}
+            purpose="DARTH SYSTEM Complete Paid License"
+            userEmail={user?.email}
+            className="my-1"
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
             {/* Phone Contact */}
             <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 font-bold">
-                  <Phone className="w-3.5 h-3.5" />
-                  <span>{APP_CONTACT.phoneFormatted}</span>
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-slate-400">POCHI LA BIASHARA</div>
+                  <div className="flex items-center gap-2 text-xs font-mono text-emerald-400 font-bold mt-0.5">
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{APP_CONTACT.phoneFormatted}</span>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -212,7 +251,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   <Phone className="w-3 h-3" /> Call
                 </a>
                 <a
-                  href={`https://wa.me/254110779908?text=Hello%2C%20I%20would%20like%20to%20purchase%20the%20paid%20DARTH%20SYSTEM%20app%20for%20Ksh%20400`}
+                  href={`https://wa.me/254110779908?text=Hello%2C%20I%20have%20paid%20Ksh%20${APP_CONTACT.priceKes}%20to%20Pochi%20la%20Biashara%200110779908%20for%20PAID%20LICENSE.%20My%20email%20is%3A%20${encodeURIComponent(user?.email || '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-[11px] font-bold text-center transition-colors flex items-center justify-center gap-1"
@@ -225,9 +264,12 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
             {/* Email Contact */}
             <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col justify-between gap-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-mono text-indigo-400 font-medium truncate max-w-[170px]" title={APP_CONTACT.email}>
-                  <Mail className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{APP_CONTACT.email}</span>
+                <div>
+                  <div className="text-[10px] font-mono uppercase text-slate-400">DEVELOPER EMAIL</div>
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-indigo-400 font-medium truncate max-w-[170px] mt-0.5" title={APP_CONTACT.email}>
+                    <Mail className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{APP_CONTACT.email}</span>
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -240,10 +282,10 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               </div>
 
               <a
-                href={`mailto:${APP_CONTACT.email}?subject=DARTH%20SYSTEM%20Paid%20App%20Access%20Order&body=Hello%2C%20I%20want%20to%20purchase%20the%20full%20paid%20version%20for%20Ksh%20400.%20My%20email%20is%3A%20${user?.email || ''}`}
+                href={`mailto:${APP_CONTACT.email}?subject=DARTH%20SYSTEM%20Pochi%20Payment%20Order&body=Hello%20Lord%20Plageius%2C%20I%20have%20sent%20payment%20to%20Pochi%20la%20Biashara%20no%200110779908.%20My%20email%20is%3A%20${user?.email || ''}`}
                 className="w-full py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[11px] font-bold text-center transition-colors flex items-center justify-center gap-1"
               >
-                <Mail className="w-3 h-3" /> Send Email Order
+                <Mail className="w-3 h-3" /> Send Email Notice
               </a>
             </div>
           </div>
@@ -256,12 +298,12 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               2
             </span>
             <h3 className="font-display text-sm font-bold text-white uppercase tracking-wide">
-              Already Contacted & Paid? Enter Activation Key:
+              Paid to Pochi la Biashara? Enter Key or Transaction Reference:
             </h3>
           </div>
 
           <p className="text-xs text-slate-400">
-            Enter the activation key you received after your Ksh 400 payment to immediately unlock this web app.
+            Enter the activation key you received after paying via <strong>Pochi la Biashara (0110779908)</strong>, or enter your 10-character transaction confirmation code (e.g. TK78XY8912) to unlock immediately.
           </p>
 
           {errorMessage && (
@@ -283,16 +325,25 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               <input
                 type="text"
                 required
+                disabled={isLocked || loading}
                 value={activationCode}
                 onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
-                placeholder="e.g. DARTH-400-PAID or your license key"
-                className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-mono tracking-wider text-white placeholder-slate-600 focus:outline-none uppercase transition-colors"
+                placeholder={isLocked ? "Redemption temporarily locked" : "e.g. DARTH-XXXX-XXXX-XXXX-SIG4"}
+                className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 rounded-xl px-3.5 py-2.5 text-xs font-mono tracking-wider text-white placeholder-slate-600 focus:outline-none uppercase transition-colors disabled:opacity-50"
               />
+            </div>
+
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 px-1">
+              <span className="flex items-center gap-1.5 text-slate-500">
+                <ShieldCheck className="w-3.5 h-3.5 text-amber-500/80" />
+                HMAC Cryptographic Validation
+              </span>
+              <span className="text-slate-500">Strictly Single-Use</span>
             </div>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || isLocked}
               className="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:bg-amber-700 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-lg transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? (
@@ -300,7 +351,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               ) : (
                 <>
                   <KeyRound className="w-3.5 h-3.5" />
-                  <span>Activate Paid Version License</span>
+                  <span>{isLocked ? 'Security Lockout Active' : 'Activate Paid Version License'}</span>
                 </>
               )}
             </button>

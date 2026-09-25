@@ -169,7 +169,7 @@ export const SkillUpgradeModal: React.FC<SkillUpgradeModalProps> = ({
           </p>
         </div>
 
-        {/* Phase Upgrade Mode */}
+        {/* Phase Upgrade View */}
         {isPhaseUpgrade ? (
           <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

@@ -261,47 +261,47 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
   const totalCount = allHabits.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0 shadow-lg shadow-orange-500/10">
-            <Flame className="w-6 h-6" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-orange-500/15 border border-orange-500/30 flex items-center justify-center text-orange-400 shrink-0 shadow-lg shadow-orange-500/10">
+            <Flame className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <h2 className="font-display text-2xl font-bold text-white flex items-center gap-2 tracking-tight">
-              Habit Grimoire & Rank Progression
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2 tracking-tight">
+              <span>Habit Grimoire & Rank Progression</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
               Habits are strictly gated by Hunter Rank (E → S). Complete current rank habits to ascend and unlock higher tiers.
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-3 p-2.5 px-4 rounded-xl bg-slate-900/90 border border-slate-800 font-mono text-xs shadow-sm">
-          <span className="text-slate-400">Current Rank:</span>
-          <span className="text-amber-400 font-black px-2 py-0.5 rounded bg-amber-950/80 border border-amber-500/40">
-            Rank {userRank}
+        <div className="flex items-center gap-2.5 p-2 px-3 sm:px-3.5 rounded-xl bg-slate-900/90 border border-slate-800 font-mono text-xs shadow-sm self-start sm:self-auto">
+          <span className="text-slate-400">Rank:</span>
+          <span className="text-amber-400 font-black px-1.5 py-0.5 rounded bg-amber-950/80 border border-amber-500/40">
+            {userRank}
           </span>
-          <span className="border-l border-slate-800 pl-3 text-emerald-400 font-bold">
+          <span className="border-l border-slate-800 pl-2.5 text-emerald-400 font-bold">
             {doneCount}/{totalCount} Done
           </span>
         </div>
       </div>
 
       {/* Rank Progression Step Pathway Banner */}
-      <div className="system-panel p-4 sm:p-5 border-indigo-500/30 bg-gradient-to-r from-slate-900 via-slate-900/95 to-indigo-950/30">
-        <div className="flex items-center justify-between mb-3">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-slate-300 font-bold flex items-center gap-1.5">
-            <ShieldAlert className="w-4 h-4 text-indigo-400" />
-            Rank-by-Rank Habit Authorization Hierarchy
+      <div className="system-panel p-3.5 sm:p-4 md:p-5 border-indigo-500/30 bg-gradient-to-r from-slate-900 via-slate-900/95 to-indigo-950/30">
+        <div className="flex items-center justify-between mb-2.5">
+          <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-wider text-slate-300 font-bold flex items-center gap-1.5">
+            <ShieldAlert className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400" />
+            <span>Rank Habit Clearance Hierarchy</span>
           </span>
-          <span className="text-[10px] font-mono text-slate-400">
-            Level floor required per rank tier
+          <span className="text-[9px] sm:text-[10px] font-mono text-slate-400">
+            Min. Level per Rank
           </span>
         </div>
 
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2">
           {RANK_ORDER.map((r) => {
             const unlocked = isRankUnlocked(userRank, r);
             const isCurrent = userRank === r;
@@ -310,7 +310,7 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
             return (
               <div
                 key={r}
-                className={`p-2.5 rounded-xl border text-center transition-all ${
+                className={`p-2 sm:p-2.5 rounded-xl border text-center transition-all ${
                   isCurrent
                     ? 'bg-amber-500/20 border-amber-400 text-amber-300 shadow-md shadow-amber-950/40 ring-1 ring-amber-400/50'
                     : unlocked
@@ -364,10 +364,10 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
       </div>
 
       {/* Habits Grid with Visual Artwork and Rank Gating */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {filteredHabits.length === 0 && (
-          <div className="col-span-full system-panel p-10 text-center text-slate-400">
-            <Award className="w-10 h-10 mx-auto text-slate-600 mb-3" />
+          <div className="col-span-full system-panel p-6 sm:p-8 text-center text-slate-400">
+            <Award className="w-8 h-8 sm:w-10 sm:h-10 mx-auto text-slate-600 mb-2.5" />
             <p className="text-sm font-semibold text-white">No habits found for this filter.</p>
             <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
               Create a new habit below assigned to your authorized rank tier to begin building momentum.
@@ -394,7 +394,7 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
               }`}
             >
               {/* Visual Card Artwork */}
-              <div className="relative h-32 w-full overflow-hidden bg-slate-950">
+              <div className="relative h-28 sm:h-32 w-full overflow-hidden bg-slate-950">
                 <img
                   src={artUrl}
                   alt={habit.name}
@@ -453,11 +453,11 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
               </div>
 
               {/* Habit Details */}
-              <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+              <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between">
                 <div>
                   <h4 className="font-bold text-sm text-white tracking-tight leading-snug">{habit.name}</h4>
 
-                  <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-slate-800 text-xs font-mono">
+                  <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-800 text-xs font-mono">
                     <span className="text-orange-400 font-bold flex items-center gap-1">
                       <Flame className="w-3.5 h-3.5" />
                       {habit.streak} day streak
@@ -469,10 +469,10 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
                   </div>
                 </div>
 
-                <div className="mt-4">
+                <div className="mt-3">
                   <button
                     onClick={() => handleToggleHabit(habit.id)}
-                    className={`w-full py-2.5 px-3 rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm ${
+                    className={`w-full py-2 px-3 rounded-lg sm:rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all shadow-sm ${
                       !isUnlocked
                         ? 'bg-slate-900 text-slate-500 border border-slate-800 hover:border-red-500/50 hover:text-red-300'
                         : isDone
@@ -500,7 +500,7 @@ export const Habits: React.FC<HabitsProps> = ({ user, onUpdateUser }) => {
       </div>
 
       {/* Add Habit Form with Rank Selection */}
-      <div className="system-panel p-5 sm:p-6 border-slate-800 bg-slate-900/70">
+      <div className="system-panel p-3.5 sm:p-4 md:p-5 border-slate-800 bg-slate-900/70">
         <div className="flex items-center gap-2 mb-1">
           <span className="system-tag text-xs">Create Custom Habit</span>
           <span className="text-[10px] font-mono text-amber-400">⚡ Rank Gated Scaling</span>

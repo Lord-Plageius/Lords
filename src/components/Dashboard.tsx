@@ -23,7 +23,7 @@ import {
   Crosshair,
   Trophy,
 } from 'lucide-react';
-import { UserProfile, HunterRank, isFreeUser, isPaidUser, APP_CONTACT } from '../types';
+import { UserProfile, isFreeUser, isPaidUser, APP_CONTACT } from '../types';
 import { MiniBossEncounterModal } from './MiniBossEncounterModal';
 
 interface DashboardProps {
@@ -155,30 +155,30 @@ export const Dashboard: React.FC<DashboardProps> = ({
     : (user?.currentLearning ? [user.currentLearning] : ['Core Discipline Track']);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3.5 sm:space-y-5 md:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div>
-          <span className="system-tag text-xs">Hunter Headquarters</span>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight mt-1">
+          <span className="system-tag text-[10px] sm:text-xs">Hunter Headquarters</span>
+          <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-white tracking-tight mt-0.5 sm:mt-1">
             System Dashboard
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
             Live mission overview, 30-day skill codex, daily check-in streak, and hunter status.
           </p>
         </div>
 
         {/* Daily Check-In Quick Trigger */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={onOpenCheckInModal}
-            className={`py-2.5 px-4 rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 border transition-all ${
+            className={`py-2 px-3.5 sm:py-2.5 sm:px-4 rounded-xl font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-2 border transition-all ${
               isCheckedInToday
                 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20'
                 : 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-400 shadow-lg shadow-indigo-600/30 animate-pulse'
             }`}
           >
-            <Flame className={`w-4 h-4 ${isCheckedInToday ? 'text-amber-400' : 'text-amber-300'}`} />
+            <Flame className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isCheckedInToday ? 'text-amber-400' : 'text-amber-300'}`} />
             <span>
               {isCheckedInToday
                 ? `Streak: ${user?.loginStreak || 1}d (Checked In)`
@@ -190,21 +190,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* Free Version Info Banner */}
       {isFree && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-indigo-950/40 via-slate-900/90 to-slate-900/90 border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xl shadow-indigo-950/20">
-          <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
-              <Clock className="w-5 h-5" />
+        <div className="p-3 sm:p-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-indigo-950/40 via-slate-900/90 to-slate-900/90 border border-indigo-500/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 shadow-xl shadow-indigo-950/20">
+          <div className="flex items-start gap-2.5 sm:gap-3.5">
+            <div className="p-2 rounded-lg sm:rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shrink-0">
+              <Clock className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-xs font-bold text-amber-400 uppercase tracking-wide">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-mono text-[11px] sm:text-xs font-bold text-amber-400 uppercase tracking-wide">
                   Free Version Active
                 </span>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[10px] sm:text-[11px] font-mono text-slate-400">
                   (Boss battles locked & limited shop)
                 </span>
               </div>
-              <p className="text-xs text-slate-300 mt-1">
+              <p className="text-[11px] sm:text-xs text-slate-300 mt-0.5 sm:mt-1">
                 To unlock the full version (all fields open), contact{' '}
                 <strong className="text-white">{APP_CONTACT.phoneFormatted}</strong> or email{' '}
                 <strong className="text-white">{APP_CONTACT.email}</strong> to pay{' '}
@@ -218,7 +218,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             onClick={() =>
               onOpenUpgradeModal(`Contact ${APP_CONTACT.phoneFormatted} or ${APP_CONTACT.email} to unlock all fields for Ksh ${APP_CONTACT.priceKes}.`)
             }
-            className="shrink-0 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-amber-950/40 transition-colors"
+            className="w-full sm:w-auto shrink-0 py-2 px-3.5 sm:py-2.5 sm:px-4 rounded-lg sm:rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-950/40 transition-colors"
           >
             <span>Unlock Paid Version (Ksh {APP_CONTACT.priceKes})</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -227,49 +227,49 @@ export const Dashboard: React.FC<DashboardProps> = ({
       )}
 
       {/* Stat Cards Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="system-panel p-4">
-          <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <div className="system-panel p-3 sm:p-3.5">
+          <span className="font-mono text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">
             VITAL HP
           </span>
-          <div className="font-mono text-xl sm:text-2xl font-bold text-white mt-1">
+          <div className="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">
             {user?.hp?.current || 100}{' '}
-            <span className="text-xs text-slate-500 font-normal">/ {user?.hp?.max || 100}</span>
+            <span className="text-[11px] text-slate-500 font-normal">/ {user?.hp?.max || 100}</span>
           </div>
         </div>
 
-        <div className="system-panel p-4">
-          <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+        <div className="system-panel p-3 sm:p-3.5">
+          <span className="font-mono text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">
             LOGIN STREAK
           </span>
-          <div className="font-mono text-xl sm:text-2xl font-bold text-amber-400 mt-1 flex items-center gap-1.5">
-            <Flame className="w-5 h-5 text-amber-400" />
+          <div className="font-mono text-lg sm:text-xl font-bold text-amber-400 mt-0.5 flex items-center gap-1.5">
+            <Flame className="w-4 h-4 text-amber-400" />
             <span>{user?.loginStreak || 1} Day{user?.loginStreak === 1 ? '' : 's'}</span>
           </div>
         </div>
 
-        <div className="system-panel p-4">
-          <span className="font-mono text-[10px] text-slate-400 uppercase tracking-wider block">
+        <div className="system-panel p-3 sm:p-3.5">
+          <span className="font-mono text-[9px] sm:text-[10px] text-slate-400 uppercase tracking-wider block">
             ACTIVE QUESTS
           </span>
-          <div className="font-mono text-xl sm:text-2xl font-bold text-white mt-1">
+          <div className="font-mono text-lg sm:text-xl font-bold text-white mt-0.5">
             {activeQuestsCount}
           </div>
         </div>
 
-        <div className="system-panel gold p-4">
-          <span className="font-mono text-[10px] text-amber-400 uppercase tracking-wider block">
-            DIFFICULTY RANK
+        <div className="system-panel gold p-3 sm:p-3.5">
+          <span className="font-mono text-[9px] sm:text-[10px] text-amber-400 uppercase tracking-wider block">
+            TREASURY GOLD
           </span>
-          <div className="font-mono text-xl sm:text-2xl font-bold text-amber-400 mt-1">
-            Rank {user?.difficulty || 'E'}
+          <div className="font-mono text-lg sm:text-xl font-bold text-amber-400 mt-0.5">
+            {user?.gold || 0} G
           </div>
         </div>
       </div>
 
       {/* Daily Productivity Milestone & Red Gate Radar */}
       <div
-        className={`system-panel p-5 sm:p-6 transition-all duration-300 ${
+        className={`system-panel p-3.5 sm:p-5 transition-all duration-300 ${
           isMilestoneReached && !isMiniBossClearedToday
             ? 'border-red-500/60 bg-gradient-to-r from-red-950/40 via-slate-900/90 to-red-950/20 shadow-xl shadow-red-950/30 ring-1 ring-red-500/30'
             : isMiniBossClearedToday
@@ -277,11 +277,11 @@ export const Dashboard: React.FC<DashboardProps> = ({
             : 'border-amber-500/30 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-amber-950/20'
         }`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <span
-                className={`font-mono text-[10px] uppercase font-black px-2 py-0.5 rounded border ${
+                className={`font-mono text-[9px] sm:text-[10px] uppercase font-black px-2 py-0.5 rounded border ${
                   isMilestoneReached && !isMiniBossClearedToday
                     ? 'bg-red-950 text-red-400 border-red-500/60 animate-pulse'
                     : isMiniBossClearedToday
@@ -296,12 +296,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   : '⚡ DAILY PRODUCTIVITY MILESTONE'}
               </span>
 
-              <span className="text-[11px] font-mono text-amber-400 flex items-center gap-1 font-bold">
-                <Coins className="w-3.5 h-3.5" /> Bonus Gold: +150 to +250 G
+              <span className="text-[10px] sm:text-[11px] font-mono text-amber-400 flex items-center gap-1 font-bold">
+                <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5" /> Bonus Gold: +150 to +250 G
               </span>
             </div>
 
-            <h3 className="font-display text-lg font-bold text-white flex items-center gap-2">
+            <h3 className="font-display text-base sm:text-lg font-bold text-white flex items-center gap-2">
               {isMilestoneReached && !isMiniBossClearedToday
                 ? 'Dimensional Mini-Boss Emergence Detected!'
                 : isMiniBossClearedToday
@@ -309,7 +309,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 : 'Awaken the Daily Dungeon Mini-Boss Encounter'}
             </h3>
 
-            <p className="text-xs text-slate-300 max-w-2xl">
+            <p className="text-[11px] sm:text-xs text-slate-300 max-w-2xl">
               {isMilestoneReached && !isMiniBossClearedToday
                 ? 'You have reached 100% daily productivity energy! A dimensional rift has opened with an elite mini-boss. Slay the warden to claim substantial bonus gold.'
                 : isMiniBossClearedToday
@@ -318,10 +318,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-2 shrink-0">
+          <div className="flex flex-col sm:items-end gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={() => setMiniBossModalOpen(true)}
-              className={`py-2.5 px-5 rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2 transition-all shadow-lg ${
+              className={`py-2 px-3.5 sm:py-2.5 sm:px-5 rounded-lg sm:rounded-xl font-mono text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 transition-all shadow-lg ${
                 isMilestoneReached && !isMiniBossClearedToday
                   ? 'bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-white shadow-red-950/60 ring-2 ring-red-400/50 animate-pulse'
                   : isMiniBossClearedToday
@@ -329,27 +329,27 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   : 'bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-500 hover:to-amber-600 text-slate-950 font-black shadow-amber-950/30'
               }`}
             >
-              <Swords className="w-4 h-4" />
+              <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>
                 {isMilestoneReached && !isMiniBossClearedToday
                   ? 'Engage Mini-Boss (+Gold)'
                   : isMiniBossClearedToday
-                  ? 'Re-Challenge / Practice Simulation'
-                  : 'Preview Mini-Boss Encounter'}
+                  ? 'Re-Challenge / Practice'
+                  : 'Preview Mini-Boss'}
               </span>
             </button>
 
-            <span className="text-[10px] font-mono text-slate-400">
+            <span className="text-[9px] sm:text-[10px] font-mono text-slate-400">
               {isMiniBossClearedToday ? 'Status: Reward Collected' : 'Status: Bonus Gold Available'}
             </span>
           </div>
         </div>
 
         {/* Milestone Energy Progress Bar */}
-        <div className="mt-4 pt-4 border-t border-slate-800/80 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono">
+        <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-slate-800/80 space-y-1.5 sm:space-y-2">
+          <div className="flex items-center justify-between text-[11px] sm:text-xs font-mono">
             <span className="text-slate-400 flex items-center gap-1.5">
-              <Zap className="w-3.5 h-3.5 text-amber-400" />
+              <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
               Productivity Energy Accumulation:
             </span>
             <span className="text-white font-bold">
@@ -357,7 +357,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             </span>
           </div>
 
-          <div className="h-2.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
+          <div className="h-2 sm:h-2.5 w-full bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
                 milestonePercent >= 100
@@ -369,7 +369,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
 
           {/* Breakdown Pills */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 pt-1">
             <div className="p-2 rounded-lg bg-slate-950/60 border border-slate-800/80 text-[10px] font-mono flex items-center justify-between">
               <span className="text-slate-400">Daily Check-In</span>
               <span className={isCheckedInToday ? 'text-emerald-400 font-bold' : 'text-slate-500'}>
@@ -402,16 +402,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       {/* 30-Day Skill Focus Cycle & Current Learning Card */}
-      <div className="system-panel p-5 sm:p-6 border-indigo-500/30 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/20">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div className="system-panel p-3.5 sm:p-5 border-indigo-500/30 bg-gradient-to-r from-slate-900/95 via-slate-900/90 to-indigo-950/20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="system-tag text-xs">30-Day Hunter Codex</span>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
+              <span className="system-tag text-[10px] sm:text-xs">30-Day Hunter Codex</span>
+              <span className="text-[9px] sm:text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300">
                 ⏳ {daysRemainingInCycle} Days Remaining
               </span>
             </div>
-            <h3 className="font-display text-lg font-bold text-white mt-1">
+            <h3 className="font-display text-base sm:text-lg font-bold text-white mt-0.5">
               Active Focus & Learning Disciplines
             </h3>
           </div>
@@ -419,7 +419,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
           {onOpenOnboardingModal && (
             <button
               onClick={onOpenOnboardingModal}
-              className="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-mono flex items-center gap-1.5 shrink-0 transition-colors"
+              className="py-1 px-2.5 sm:py-1.5 sm:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-[11px] sm:text-xs font-mono flex items-center gap-1.5 shrink-0 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Modify 30-Day Skills</span>
@@ -428,10 +428,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {user?.currentLearning && (
-          <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 mb-3.5 flex items-start gap-2.5">
-            <BookOpen className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
+          <div className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-950/70 border border-slate-800/80 mb-3 flex items-start gap-2 sm:gap-2.5">
+            <BookOpen className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400 shrink-0 mt-0.5" />
             <div className="text-xs">
-              <span className="text-slate-400 font-mono block text-[10px] uppercase">
+              <span className="text-slate-400 font-mono block text-[9px] sm:text-[10px] uppercase">
                 Current Study / Work Domain:
               </span>
               <span className="text-slate-200 font-semibold">{user.currentLearning}</span>
@@ -439,17 +439,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
           {targetSkills.map((skill, idx) => (
             <div
               key={idx}
-              className="p-3 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-3 hover:border-indigo-500/40 transition-colors"
+              className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-900/80 border border-slate-800 flex items-center gap-2.5 sm:gap-3 hover:border-indigo-500/40 transition-colors"
             >
-              <div className="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-mono font-bold text-xs shrink-0">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-mono font-bold text-xs shrink-0">
                 0{idx + 1}
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
+                <span className="text-[9px] sm:text-[10px] font-mono text-slate-400 uppercase tracking-wider block">
                   Skill Focus {idx + 1}
                 </span>
                 <span className="font-semibold text-xs text-white truncate block">{skill}</span>
@@ -460,25 +460,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 sm:gap-4 md:gap-5">
         {/* Quick Log Habits */}
-        <div className="system-panel p-5 space-y-3.5">
+        <div className="system-panel p-3.5 sm:p-4 md:p-5 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Flame className="w-4 h-4 text-indigo-400" />
-              <h3 className="font-display text-sm font-bold text-white uppercase tracking-wider">
+              <h3 className="font-display text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
                 Quick Log Habits
               </h3>
             </div>
             <button
               onClick={() => onNavigate('habits')}
-              className="text-[11px] font-mono text-indigo-400 hover:text-indigo-300 font-semibold"
+              className="text-[10px] sm:text-[11px] font-mono text-indigo-400 hover:text-indigo-300 font-semibold"
             >
               View all →
             </button>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             {(!user?.habits || user.habits.length === 0) && (
               <p className="text-xs text-slate-500 font-mono py-2">No habits configured yet.</p>
             )}
@@ -488,16 +488,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
               return (
                 <div
                   key={habit.id}
-                  className={`flex items-center justify-between p-3 rounded-xl transition-all ${
+                  className={`flex items-center justify-between p-2.5 sm:p-3 rounded-lg sm:rounded-xl transition-all ${
                     isDone
                       ? 'bg-slate-900/40 border border-slate-800 text-slate-500'
                       : 'bg-slate-900/80 border border-slate-800/80 text-white hover:border-indigo-500/40'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5 sm:gap-3">
                     <button
                       onClick={() => handleToggleHabit(habit.id)}
-                      className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${
+                      className={`w-5 h-5 rounded-md sm:rounded-lg flex items-center justify-center transition-all ${
                         isDone
                           ? 'bg-indigo-600 text-white'
                           : 'border border-slate-700 hover:border-indigo-400 bg-slate-950'
@@ -510,7 +510,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5 font-mono text-[11px]">
+                  <div className="flex items-center gap-2 font-mono text-[10px] sm:text-[11px]">
                     <span className="text-amber-400">🔥 {habit.streak}d</span>
                     <span className="text-indigo-400">+{habit.xp}xp</span>
                   </div>
@@ -521,53 +521,53 @@ export const Dashboard: React.FC<DashboardProps> = ({
         </div>
 
         {/* Feature Shortcuts & System Action */}
-        <div className="space-y-4">
-          <div className="system-panel p-5">
-            <span className="system-tag text-xs">System Direct Action</span>
-            <h3 className="font-display text-base font-bold text-white mt-2">
+        <div className="space-y-3 sm:space-y-4">
+          <div className="system-panel p-3.5 sm:p-4 md:p-5">
+            <span className="system-tag text-[10px] sm:text-xs">System Direct Action</span>
+            <h3 className="font-display text-sm sm:text-base font-bold text-white mt-1.5">
               Active Missions & Focus
             </h3>
-            <p className="text-xs text-slate-400 mt-1 mb-4">
+            <p className="text-[11px] sm:text-xs text-slate-400 mt-0.5 mb-3">
               Begin a 25-minute Pomodoro study block or review your daily quests.
             </p>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
               <button
                 onClick={() => onNavigate('focus')}
-                className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 text-left transition-all group"
+                className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 text-left transition-all group"
               >
-                <Clock className="w-4 h-4 text-indigo-400 mb-1.5 group-hover:scale-110 transition-transform" />
-                <span className="font-display text-xs font-bold text-white block">Focus Mode</span>
-                <span className="text-[10px] text-slate-400">25m timer + ambient</span>
+                <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-indigo-400 mb-1 group-hover:scale-110 transition-transform" />
+                <span className="font-display text-xs font-bold text-white block">Focus Timer</span>
+                <span className="text-[9px] sm:text-[10px] text-slate-400">25m timer + ambient</span>
               </button>
 
               <button
                 onClick={() => onNavigate('quests')}
-                className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 text-left transition-all group"
+                className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/60 text-left transition-all group"
               >
-                <Zap className="w-4 h-4 text-amber-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mb-1 group-hover:scale-110 transition-transform" />
                 <span className="font-display text-xs font-bold text-white block">Daily Quests</span>
-                <span className="text-[10px] text-slate-400">{activeQuestsCount} pending</span>
+                <span className="text-[9px] sm:text-[10px] text-slate-400">{activeQuestsCount} pending</span>
               </button>
 
               <button
                 onClick={() => onNavigate('boss')}
-                className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/60 text-left transition-all group"
+                className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/60 text-left transition-all group"
               >
-                <Swords className="w-4 h-4 text-rose-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <Swords className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-rose-400 mb-1 group-hover:scale-110 transition-transform" />
                 <span className="font-display text-xs font-bold text-white block">Boss Battles</span>
-                <span className="text-[10px] text-rose-300">
+                <span className="text-[9px] sm:text-[10px] text-rose-300">
                   {isFree ? '🔒 Paid Required' : 'Multi-month goals'}
                 </span>
               </button>
 
               <button
                 onClick={() => onNavigate('shop')}
-                className="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/60 text-left transition-all group"
+                className="p-2.5 sm:p-3 rounded-lg sm:rounded-xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/60 text-left transition-all group"
               >
-                <ShoppingBag className="w-4 h-4 text-amber-400 mb-1.5 group-hover:scale-110 transition-transform" />
+                <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mb-1 group-hover:scale-110 transition-transform" />
                 <span className="font-display text-xs font-bold text-white block">Rest Shop</span>
-                <span className="text-[10px] text-slate-400">{user?.gold || 0} Gold ready</span>
+                <span className="text-[9px] sm:text-[10px] text-slate-400">{user?.gold || 0} Gold ready</span>
               </button>
             </div>
           </div>

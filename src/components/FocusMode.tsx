@@ -255,7 +255,7 @@ export const FocusMode: React.FC<FocusModeProps> = ({ user, onUpdateUser }) => {
         </div>
       </div>
 
-      {/* Form of Truth Verification Modal for Focus Mode */}
+      {/* Form of Truth Verification Modal for Focus Interval */}
       {isVerifying && (
         <TruthVerificationModal
           isOpen={isVerifying}

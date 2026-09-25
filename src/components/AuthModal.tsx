@@ -19,8 +19,9 @@ import {
 } from 'lucide-react';
 import { api } from '../services/api';
 import { UserProfile } from '../types';
-import { signInWithGoogleWorkspace } from '../services/googleAuth';
+import { signInWithGoogle, signInWithGoogleWorkspace } from '../services/googleAuth';
 import { sound } from '../utils/soundEffects';
+import { LegalModal, LegalTabType } from './LegalModal';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -45,9 +46,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [successNotice, setSuccessNotice] = useState<string | null>(null);
 
+  // Legal & Terms States
+  const [legalModalOpen, setLegalModalOpen] = useState(false);
+  const [legalModalTab, setLegalModalTab] = useState<LegalTabType>('terms');
+  const [termsAccepted, setTermsAccepted] = useState(true);
+
   // Verification state
   const [verificationCode, setVerificationCode] = useState(['', '', '', '', '', '']);
-  const [devCodePreview, setDevCodePreview] = useState<string | null>(null);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [isVerifying, setIsVerifying] = useState(false);
   const codeInputsRef = useRef<(HTMLInputElement | null)[]>([]);
@@ -72,6 +77,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     try {
       if (mode === 'register') {
+        if (!termsAccepted) {
+          setError('You must accept the Terms and Conditions and Privacy Policy to register.');
+          setLoading(false);
+          return;
+        }
         if (!email || !password) {
           setError('Please provide an email and password.');
           setLoading(false);
@@ -83,14 +93,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        const res = await api.register(email, password, name || email.split('@')[0]);
+        const res = await api.register(email, password, name || email.split('@')[0], true);
         if (res.success && res.user && !res.requiresVerification) {
           sound.play('questComplete');
           onSuccess(res.user);
         } else if (res.requiresVerification) {
           sound.play('uiClick');
           setStage('verification');
-          setDevCodePreview(res.devCodePreview || res.codePreview || null);
           setResendCooldown(30);
           setSuccessNotice(res.message || `Verification code sent to ${email}`);
           setTimeout(() => {
@@ -107,7 +116,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         } else if (res.requiresVerification) {
           sound.play('uiClick');
           setStage('verification');
-          setDevCodePreview(res.devCodePreview || res.codePreview || null);
           setResendCooldown(30);
           setSuccessNotice(res.message || `Verification code sent to ${email}`);
           setTimeout(() => {
@@ -164,7 +172,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       if (res.success) {
         sound.play('uiClick');
         setResendCooldown(30);
-        setDevCodePreview(res.devCodePreview || res.codePreview || null);
         setSuccessNotice(`New verification code dispatched to ${email}`);
       } else {
         setError(res.message || 'Failed to resend verification code.');
@@ -225,20 +232,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setLoading(true);
     try {
       sound.play('uiClick');
-      // Attempt official Google OAuth Workspace popup
+      // Attempt standard Google OAuth (profile & email, no restricted scopes)
       let googleUserEmail = '';
       let googleDisplayName = '';
       let googlePhoto = '';
 
       try {
-        const popupRes = await signInWithGoogleWorkspace();
+        const popupRes = await signInWithGoogle();
         if (popupRes && popupRes.user) {
           googleUserEmail = popupRes.user.email || '';
           googleDisplayName = popupRes.user.displayName || '';
           googlePhoto = popupRes.user.photoURL || '';
         }
       } catch (popupErr: any) {
-        console.warn('Google popup was bypassed or dismissed, checking manual input fallback', popupErr);
+        console.warn('Google popup was closed, bypassed, or constrained by iframe sandbox', popupErr);
+        if (popupErr?.code === 'auth/popup-blocked') {
+          setError('Google Sign-In popup was blocked by browser. Please allow popups or use email sign in.');
+          setLoading(false);
+          return;
+        }
       }
 
       if (!googleUserEmail) {
@@ -247,7 +259,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         googlePhoto = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(googleDisplayName)}`;
       }
 
-      const res = await api.googleAuth(googleUserEmail, googleDisplayName, googlePhoto, true);
+      // Explicitly pass termsAccepted = true acknowledging the Terms and Privacy Policy
+      const res = await api.googleAuth(googleUserEmail, googleDisplayName, googlePhoto, true, true);
       if (res.success && res.user) {
         sound.play('questComplete');
         onSuccess(res.user);
@@ -322,30 +335,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             )}
 
-            {/* Live system code banner */}
-            {devCodePreview && (
-              <div className="mb-5 p-3 rounded-xl bg-indigo-950/70 border border-indigo-500/40 text-xs text-indigo-200">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="font-mono text-[10px] uppercase font-bold text-indigo-400 flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 text-amber-400" /> System Dispatch Code:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const digits = devCodePreview.split('');
-                      setVerificationCode(digits);
-                    }}
-                    className="text-[10px] font-mono text-indigo-300 hover:text-white underline"
-                  >
-                    Auto-Fill
-                  </button>
-                </div>
-                <div className="flex items-center justify-between font-mono bg-slate-950/80 px-3 py-1.5 rounded-lg border border-indigo-500/30">
-                  <span className="text-sm font-bold text-amber-300 tracking-widest">{devCodePreview}</span>
-                  <span className="text-[10px] text-slate-400">Valid for 15 min</span>
-                </div>
+            {/* Verification instructions banner */}
+            <div className="mb-5 p-3 rounded-xl bg-slate-900/80 border border-slate-700/60 text-xs text-slate-300">
+              <div className="flex items-center gap-2 mb-1 text-indigo-400 font-medium">
+                <Mail className="w-3.5 h-3.5 text-indigo-400" />
+                <span className="font-semibold">Verification Code Dispatched</span>
               </div>
-            )}
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Please check your email inbox for the 6-digit verification code. The code expires in 15 minutes.
+              </p>
+            </div>
 
             {/* 6-Digit PIN input boxes */}
             <form onSubmit={handleVerifyCode} className="space-y-4">
@@ -484,7 +483,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={handleGoogleAuth}
               disabled={loading}
-              className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-white text-slate-900 font-semibold text-xs tracking-wide hover:bg-slate-100 active:scale-[0.99] transition-all mb-4 shadow-sm"
+              className="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-white text-slate-900 font-semibold text-xs tracking-wide hover:bg-slate-100 active:scale-[0.99] transition-all shadow-sm"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -506,6 +505,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </svg>
               <span>Continue with Google (Auto-Verified)</span>
             </button>
+
+            {/* Google Sign-in & Platform Legal Terms Notice */}
+            <div className="mt-2.5 mb-4 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-300 font-mono leading-relaxed text-center">
+              <div className="flex items-center justify-center gap-1.5 text-slate-400 mb-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span className="text-[10px] uppercase font-bold text-slate-300 tracking-wider">
+                  Official Legal & Google Compliance
+                </span>
+              </div>
+              <span className="text-slate-400">By continuing with Google or registering, you agree to our </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setLegalModalTab('terms');
+                  setLegalModalOpen(true);
+                }}
+                className="text-indigo-400 hover:text-indigo-300 underline font-semibold transition-colors"
+              >
+                Terms of Service
+              </button>
+              <span className="text-slate-400">, </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setLegalModalTab('privacy');
+                  setLegalModalOpen(true);
+                }}
+                className="text-indigo-400 hover:text-indigo-300 underline font-semibold transition-colors"
+              >
+                Privacy Policy
+              </button>
+              <span className="text-slate-400">, and acknowledge the </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setLegalModalTab('google-disclosure');
+                  setLegalModalOpen(true);
+                }}
+                className="text-amber-400 hover:text-amber-300 underline font-semibold transition-colors"
+              >
+                Google API User Data Policy
+              </button>
+              <span className="text-slate-400">.</span>
+            </div>
 
             {/* Divider */}
             <div className="relative flex items-center justify-center my-4">
@@ -578,6 +621,55 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               </div>
 
+              {/* Registration Terms Acceptance Checkbox */}
+              {mode === 'register' && (
+                <div className="p-2 rounded-lg bg-slate-900/70 border border-slate-800 flex items-start gap-2 text-left">
+                  <input
+                    type="checkbox"
+                    id="auth-terms-checkbox"
+                    checked={termsAccepted}
+                    onChange={(e) => setTermsAccepted(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-600 focus:ring-indigo-500 focus:ring-offset-slate-950 shrink-0"
+                  />
+                  <label htmlFor="auth-terms-checkbox" className="text-[11px] text-slate-400 leading-tight">
+                    <span>I have read and agree to the </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLegalModalTab('terms');
+                        setLegalModalOpen(true);
+                      }}
+                      className="text-indigo-400 hover:underline font-medium"
+                    >
+                      Terms of Service
+                    </button>
+                    <span>, </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLegalModalTab('privacy');
+                        setLegalModalOpen(true);
+                      }}
+                      className="text-indigo-400 hover:underline font-medium"
+                    >
+                      Privacy Policy
+                    </button>
+                    <span> & </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setLegalModalTab('license');
+                        setLegalModalOpen(true);
+                      }}
+                      className="text-amber-400 hover:underline font-medium"
+                    >
+                      License Terms
+                    </button>
+                    <span>.</span>
+                  </label>
+                </div>
+              )}
+
               <button
                 type="submit"
                 disabled={loading}
@@ -604,13 +696,33 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               >
                 Explore instant guest session (Free Version) →
               </button>
-              <span className="text-[10px] text-slate-500 font-mono">
-                Demo Hunter: hunter@system.darth / hunter123
-              </span>
+              <div className="flex items-center justify-center gap-2 text-[10px] text-slate-500 font-mono">
+                <span>Demo Hunter: hunter@system.darth / hunter123</span>
+                <span>•</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLegalModalTab('terms');
+                    setLegalModalOpen(true);
+                  }}
+                  className="text-slate-400 hover:text-indigo-300 underline"
+                >
+                  Legal Center
+                </button>
+              </div>
             </div>
           </div>
         )}
       </div>
+
+      {/* Interactive Legal & Privacy Modal */}
+      <LegalModal
+        isOpen={legalModalOpen}
+        onClose={() => setLegalModalOpen(false)}
+        initialTab={legalModalTab}
+        showAcceptButton={true}
+        onAccept={() => setTermsAccepted(true)}
+      />
     </div>
   );
 };

@@ -362,12 +362,169 @@ export const RANKED_QUEST_POOLS: Record<HunterRank, RankQuestTemplate[]> = {
   ],
 };
 
-export function getQuestsForRank(rank: HunterRank, count = 3): Quest[] {
-  const pool = RANKED_QUEST_POOLS[rank] || RANKED_QUEST_POOLS.E;
-  const shuffled = [...pool].sort(() => 0.5 - Math.random()).slice(0, count);
+export interface SkillQuestConfig {
+  studyMins: number;
+  pushups: number;
+  deepWorkMins: number;
+  baseXp: number;
+  baseGold: number;
+}
 
-  return shuffled.map((tpl, i) => ({
-    id: `q_${Date.now()}_${rank}_${i}`,
+const RANK_QUEST_CONFIGS: Record<HunterRank, SkillQuestConfig> = {
+  E: { studyMins: 20, pushups: 15, deepWorkMins: 30, baseXp: 15, baseGold: 4 },
+  D: { studyMins: 35, pushups: 35, deepWorkMins: 45, baseXp: 30, baseGold: 8 },
+  C: { studyMins: 50, pushups: 50, deepWorkMins: 60, baseXp: 55, baseGold: 14 },
+  B: { studyMins: 75, pushups: 75, deepWorkMins: 90, baseXp: 90, baseGold: 22 },
+  A: { studyMins: 90, pushups: 100, deepWorkMins: 120, baseXp: 140, baseGold: 35 },
+  S: { studyMins: 120, pushups: 150, deepWorkMins: 180, baseXp: 220, baseGold: 55 },
+};
+
+/**
+ * Generates daily quests systematically tailored to the hunter's rank and skills.
+ * Quests alternate across three predictable, regularly rotating tracks (Track Alpha, Track Beta, Track Gamma).
+ * They are consistent on matching track days so hunters master them through repetition, while rotating regularly.
+ */
+export function getAlternatingQuestsForHunter(
+  rank: HunterRank = 'E',
+  skills: string[] = [],
+  date: Date = new Date(),
+  count = 4
+): Quest[] {
+  const cfg = RANK_QUEST_CONFIGS[rank] || RANK_QUEST_CONFIGS.E;
+  const primarySkill = (skills[0] && skills[0].trim()) || 'Core Technical Mastery';
+  const secondarySkill = (skills[1] && skills[1].trim()) || 'Tactical Problem Solving';
+
+  // Calculate day rotation (0, 1, 2)
+  const dayNumber = Math.floor(date.getTime() / (1000 * 60 * 60 * 24));
+  const trackIndex = Math.abs(dayNumber) % 3;
+  const trackName = trackIndex === 0 ? 'Alpha' : trackIndex === 1 ? 'Beta' : 'Gamma';
+
+  let questTemplates: Array<{
+    title: string;
+    cat: string;
+    stat: StatKey;
+    diff: 'Easy' | 'Medium' | 'Hard';
+    xp: number;
+    gold: number;
+  }> = [];
+
+  const diffLabel: 'Easy' | 'Medium' | 'Hard' =
+    rank === 'E' ? 'Easy' : rank === 'D' || rank === 'C' ? 'Medium' : 'Hard';
+
+  if (trackIndex === 0) {
+    // Track Alpha: Direct Skill Deliberate Practice & Physical Foundation
+    questTemplates = [
+      {
+        title: `[Rank ${rank}] ${primarySkill}: ${cfg.studyMins}m Focused Deliberate Practice`,
+        cat: 'Skill',
+        stat: 'intelligence',
+        diff: diffLabel,
+        xp: Math.round(cfg.baseXp * 1.1),
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Physical Mastery: ${cfg.pushups} Push-ups & Form Discipline`,
+        cat: 'Physical',
+        stat: 'attack',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Stoic Willpower: ${cfg.deepWorkMins}m Deep Work (Zero Distractions)`,
+        cat: 'Discipline',
+        stat: 'willpower',
+        diff: diffLabel,
+        xp: Math.round(cfg.baseXp * 1.2),
+        gold: Math.round(cfg.baseGold * 1.2),
+      },
+      {
+        title: `[Rank ${rank}] ${secondarySkill}: Deliver Practical Production Artifact`,
+        cat: 'Output',
+        stat: 'charisma',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+    ];
+  } else if (trackIndex === 1) {
+    // Track Beta: High-Friction Problem Solving & Physical Endurance
+    questTemplates = [
+      {
+        title: `[Rank ${rank}] ${primarySkill}: Debug, Refactor or Solve High-Friction Problem`,
+        cat: 'Skill',
+        stat: 'intelligence',
+        diff: diffLabel,
+        xp: Math.round(cfg.baseXp * 1.15),
+        gold: Math.round(cfg.baseGold * 1.1),
+      },
+      {
+        title: `[Rank ${rank}] Stamina Protocol: 20-Min Cardio / High-Tempo Bodyweight Circuit`,
+        cat: 'Physical',
+        stat: 'attack',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Digital Sanctuary: 4 Hours Superfluous Screen Cleanse`,
+        cat: 'Discipline',
+        stat: 'willpower',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Circadian Anchor: Full Night Recovery & Pre-Sleep Wind Down`,
+        cat: 'Balance',
+        stat: 'balance',
+        diff: diffLabel,
+        xp: Math.round(cfg.baseXp * 0.9),
+        gold: cfg.baseGold,
+      },
+    ];
+  } else {
+    // Track Gamma: Applied Execution, Review & Mental Fortitude
+    questTemplates = [
+      {
+        title: `[Rank ${rank}] ${primarySkill}: Rapid Implementation Sprint (${cfg.studyMins}m)`,
+        cat: 'Skill',
+        stat: 'intelligence',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Core Fortitude: ${Math.round(cfg.pushups * 0.8)} Core Reps / 2m Plank`,
+        cat: 'Physical',
+        stat: 'attack',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Communication Clarity: Professional Outreach or Code/Skill Review`,
+        cat: 'Business',
+        stat: 'charisma',
+        diff: diffLabel,
+        xp: cfg.baseXp,
+        gold: cfg.baseGold,
+      },
+      {
+        title: `[Rank ${rank}] Skill Codex: Document 3 Key Breakthroughs in ${secondarySkill}`,
+        cat: 'Codex',
+        stat: 'willpower',
+        diff: diffLabel,
+        xp: Math.round(cfg.baseXp * 1.05),
+        gold: cfg.baseGold,
+      },
+    ];
+  }
+
+  const selected = questTemplates.slice(0, count);
+
+  return selected.map((tpl, i) => ({
+    id: `q_${dayNumber}_${trackName}_${rank}_${i}`,
     title: tpl.title,
     cat: tpl.cat,
     stat: tpl.stat,
@@ -377,4 +534,15 @@ export function getQuestsForRank(rank: HunterRank, count = 3): Quest[] {
     type: 'daily',
     done: false,
   }));
+}
+
+export function getQuestsForRank(
+  rank: HunterRank,
+  skillsOrCount: string[] | number = 4,
+  optionalCount = 4
+): Quest[] {
+  if (Array.isArray(skillsOrCount)) {
+    return getAlternatingQuestsForHunter(rank, skillsOrCount, new Date(), optionalCount);
+  }
+  return getAlternatingQuestsForHunter(rank, [], new Date(), skillsOrCount);
 }

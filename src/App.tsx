@@ -37,6 +37,8 @@ import { MonthlyEvaluationModal, MonthlyEvaluationEvent } from './components/Mon
 import { SkillUpgradeModal, SkillUpgradeEvent } from './components/SkillUpgradeModal';
 import { getSkillCycleStatus } from './utils/skillCycle';
 import { TrialExpiredOverlay } from './components/TrialBanner';
+import { syncService } from './services/syncService';
+import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -46,8 +48,8 @@ export default function App() {
 
   // Modals
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [mpesaModalOpen, setMpesaModalOpen] = useState(false);
-  const [mpesaReason, setMpesaReason] = useState<string | undefined>();
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [upgradeReason, setUpgradeReason] = useState<string | undefined>();
   const [penaltyModalOpen, setPenaltyModalOpen] = useState(false);
   const [onboardingModalOpen, setOnboardingModalOpen] = useState(false);
   const [checkInModalOpen, setCheckInModalOpen] = useState(false);
@@ -85,6 +87,7 @@ export default function App() {
 
     const updatedUser: UserProfile = { ...baseUser, ...finalUpdates };
     setUser(updatedUser);
+    syncService.setCachedUser(updatedUser);
 
     // Check penalty trigger (if XP hit 0)
     if (
@@ -96,10 +99,21 @@ export default function App() {
       setPenaltyModalOpen(true);
     }
 
-    try {
-      await api.syncUser(finalUpdates);
-    } catch (e) {
-      console.error('Failed to sync user with backend', e);
+    if (syncService.isOnline()) {
+      try {
+        const res = await api.syncUser(finalUpdates);
+        if (res.success && res.user) {
+          syncService.setCachedUser(res.user);
+          syncService.setLastSyncedAt();
+        } else {
+          syncService.enqueueUpdate(finalUpdates);
+        }
+      } catch (e) {
+        console.warn('Backend sync failed, enqueuing for offline recovery', e);
+        syncService.enqueueUpdate(finalUpdates);
+      }
+    } else {
+      syncService.enqueueUpdate(finalUpdates);
     }
   };
 
@@ -216,14 +230,48 @@ export default function App() {
   const checkDailyRollover = useCallback(
     (currentUser: UserProfile) => {
       const today = new Date().toDateString();
+      const yesterday = new Date(Date.now() - 864e5).toDateString();
+
+      // Automatic Daily Streak Progression & Strict Failure Reset
+      let newLoginStreak = currentUser.loginStreak || 1;
+      let newLastCheckInDate = currentUser.lastCheckInDate;
+      let newBestStreak = currentUser.bestStreak || 1;
+      let newTotalCheckIns = currentUser.totalCheckIns || 0;
+      let streakChanged = false;
+
+      if (currentUser.lastCheckInDate !== today) {
+        streakChanged = true;
+        if (currentUser.lastCheckInDate === yesterday) {
+          // Consecutive day: streak automatically advances day to day
+          newLoginStreak = (currentUser.loginStreak || 0) + 1;
+        } else {
+          // Failed to sign in for one or more days: streak starts again from 1!
+          newLoginStreak = 1;
+        }
+        newLastCheckInDate = today;
+        newBestStreak = Math.max(newBestStreak, newLoginStreak);
+        newTotalCheckIns += 1;
+      }
+
       if (currentUser.lastVisitDate === today && currentUser.quests?.length) {
+        if (streakChanged) {
+          handleUpdateUser({
+            loginStreak: newLoginStreak,
+            lastCheckInDate: newLastCheckInDate,
+            bestStreak: newBestStreak,
+            totalCheckIns: newTotalCheckIns,
+          }, currentUser);
+        }
         checkMonthlyDemotion(currentUser);
         checkSkillCycle(currentUser);
         return;
       }
 
       const currentRank = currentUser.difficulty || getRankFromLevel(currentUser.level || 1);
-      const newRankQuests = getQuestsForRank(currentRank, 3);
+      const hunterSkills = currentUser.targetSkills && currentUser.targetSkills.length > 0
+        ? currentUser.targetSkills
+        : [currentUser.currentLearning || 'Tactics'];
+      const newRankQuests = getQuestsForRank(currentRank, hunterSkills, 3);
 
       // Reset daily routine flags
       const updatedRoutine = (currentUser.routine || []).map((r) => ({ ...r, done: false }));
@@ -233,6 +281,10 @@ export default function App() {
         questsDate: today,
         routine: updatedRoutine,
         lastVisitDate: today,
+        loginStreak: newLoginStreak,
+        lastCheckInDate: newLastCheckInDate,
+        bestStreak: newBestStreak,
+        totalCheckIns: newTotalCheckIns,
       };
 
       handleUpdateUser(updates, currentUser);
@@ -245,14 +297,34 @@ export default function App() {
   // Load user session on mount
   useEffect(() => {
     async function loadSession() {
+      // 1. Immediate offline-first boot from cached profile
+      const cached = syncService.getCachedUser();
+      if (cached) {
+        setUser(cached);
+        checkDailyRollover(cached);
+        checkSkillCycle(cached);
+        setLoading(false);
+      }
+
       try {
         const token = api.getToken();
-        if (token) {
+        if (token && syncService.isOnline()) {
           const res = await api.getMe();
           if (res.success && res.user) {
             setUser(res.user);
+            syncService.setCachedUser(res.user);
+            syncService.setLastSyncedAt();
             checkDailyRollover(res.user);
             checkSkillCycle(res.user);
+
+            // Replay any pending offline updates queued while disconnected
+            if (syncService.getPendingCount() > 0) {
+              syncService.syncPending(res.user).then((syncRes) => {
+                if (syncRes.success && syncRes.user) {
+                  setUser(syncRes.user);
+                }
+              });
+            }
 
             // Check if first check-in of the day
             const today = new Date().toDateString();
@@ -261,14 +333,16 @@ export default function App() {
             }
           } else {
             api.removeToken();
-            setAuthModalOpen(true);
+            if (!cached) setAuthModalOpen(true);
           }
-        } else {
+        } else if (!cached) {
           setAuthModalOpen(true);
         }
       } catch (err) {
-        console.error('Session check failed', err);
-        setAuthModalOpen(true);
+        console.warn('Network session check failed, operating in offline mode with cached stats', err);
+        if (!cached) {
+          setAuthModalOpen(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -366,8 +440,8 @@ export default function App() {
   };
 
   const handleOpenUpgradeModal = (reason?: string) => {
-    setMpesaReason(reason);
-    setMpesaModalOpen(true);
+    setUpgradeReason(reason);
+    setUpgradeModalOpen(true);
   };
 
   const handleAuthSuccess = (authUser: UserProfile) => {
@@ -392,7 +466,7 @@ export default function App() {
 
   const handlePaymentSuccess = (proUser: UserProfile) => {
     setUser(proUser);
-    setMpesaModalOpen(false);
+    setUpgradeModalOpen(false);
   };
 
   const handleAcceptPenalty = (penaltyText: string) => {
@@ -468,7 +542,7 @@ export default function App() {
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-60">
         <TopBar
           currentSection={currentSection}
           user={user}
@@ -476,9 +550,10 @@ export default function App() {
           onOpenUpgradeModal={handleOpenUpgradeModal}
           onOpenAuthModal={() => setAuthModalOpen(true)}
           onOpenCheckInModal={() => setCheckInModalOpen(true)}
+          onUserRefreshed={(refreshed) => setUser(refreshed)}
         />
 
-        <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl w-full mx-auto pb-16">
+        <main className="flex-1 p-3 sm:p-5 max-w-6xl w-full mx-auto pb-16">
           {currentSection === 'dashboard' && (
             <Dashboard
               user={user}
@@ -503,6 +578,7 @@ export default function App() {
               user={user}
               onUpdateUser={handleUpdateUser}
               onNavigateToShop={() => setCurrentSection('shop')}
+              onOpenUpgradeModal={handleOpenUpgradeModal}
             />
           )}
 
@@ -511,6 +587,7 @@ export default function App() {
               user={user}
               onUpdateUser={handleUpdateUser}
               onNavigateToShop={() => setCurrentSection('shop')}
+              onOpenUpgradeModal={handleOpenUpgradeModal}
             />
           )}
 
@@ -519,6 +596,7 @@ export default function App() {
               user={user}
               onUpdateUser={handleUpdateUser}
               onOpenUpgradeModal={handleOpenUpgradeModal}
+              onNavigateToShop={() => setCurrentSection('shop')}
             />
           )}
 
@@ -592,11 +670,11 @@ export default function App() {
 
       {/* Paid Upgrade Modal (Ksh 400 - Contact 0110779908 / lord.plageius2@gmail.com) */}
       <UpgradeModal
-        isOpen={mpesaModalOpen}
-        onClose={() => setMpesaModalOpen(false)}
+        isOpen={upgradeModalOpen}
+        onClose={() => setUpgradeModalOpen(false)}
         user={user}
         onPaymentSuccess={handlePaymentSuccess}
-        initialReason={mpesaReason}
+        initialReason={upgradeReason}
       />
 
       {/* Mandatory Penalty Modal */}
@@ -652,6 +730,14 @@ export default function App() {
       <TrialExpiredOverlay
         user={user}
         onOpenUpgradeModal={() => handleOpenUpgradeModal('Paid version activation required.')}
+      />
+
+      {/* Real-Time Connectivity & Offline Recovery Indicator */}
+      <OfflineIndicator
+        onSyncTriggered={() => {
+          const cached = syncService.getCachedUser();
+          if (cached) setUser(cached);
+        }}
       />
     </div>
   );

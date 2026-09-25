@@ -498,7 +498,7 @@ Sent via DARTH // SYSTEM Google Workspace Integration.`;
         )}
       </div>
 
-      {/* Navigation Mode Tabs */}
+      {/* Navigation Tabs */}
       <div className="flex border-b border-slate-800">
         <button
           type="button"
