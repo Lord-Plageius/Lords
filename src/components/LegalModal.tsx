@@ -266,7 +266,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-slate-500" />
-                <span>Security: darthplageius2@gmail.com</span>
+                <span>Security: darth.thechnologies2@gmail.com</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-slate-500" />

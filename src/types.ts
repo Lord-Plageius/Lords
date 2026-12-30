@@ -3,12 +3,12 @@ export type HunterRank = 'E' | 'D' | 'C' | 'B' | 'A' | 'S';
 export type UserTier = 'free' | 'paid' | 'trial' | 'pro';
 
 export const APP_CONTACT = {
-  phone: '0110779908',
-  phoneFormatted: '0110 779 908',
-  phoneInternational: '+254110779908',
+  phone: '0181267642',
+  phoneFormatted: '0181 267 642',
+  phoneInternational: '+254181267642',
   paymentMethod: 'Pochi la Biashara',
-  pochiNumber: '0110779908',
-  pochiRecipient: 'Lord Plageius (0110779908)',
+  pochiNumber: '0181267642',
+  pochiRecipient: 'Lord Plageius (0181267642)',
   email: 'lord.plageius2@gmail.com',
   priceKes: 400,
   godModePriceKes: 250,
@@ -612,7 +612,7 @@ export function isPaidUser(user?: UserProfile | null): boolean {
   if (!user) return false;
   if (user.isOwner) return true;
   const userEmail = user.email ? user.email.toLowerCase().trim() : '';
-  if (userEmail === 'darthplageius2@gmail.com' || userEmail === 'lord.plageius2@gmail.com') return true;
+  if (userEmail === 'darth.thechnologies2@gmail.com' || userEmail === 'lord.plageius2@gmail.com') return true;
   return user.tier === 'paid' || user.tier === 'pro';
 }
 

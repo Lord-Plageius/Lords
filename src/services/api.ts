@@ -1,6 +1,8 @@
 import { UserProfile, AuthResponse, LicenseKeyRecord, LicenseSecurityLog } from '../types';
 
 const TOKEN_KEY = 'darth_auth_token';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+const apiUrl = (path: string) => `${API_BASE_URL}${path}`;
 
 export const api = {
   getToken(): string | null {
@@ -24,7 +26,7 @@ export const api = {
   },
 
   async register(email: string, password: string, name?: string, termsAccepted: boolean = true): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/register', {
+    const res = await fetch(apiUrl('/api/auth/register'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password, name, termsAccepted }),
@@ -35,7 +37,7 @@ export const api = {
   },
 
   async login(email: string, password: string): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(apiUrl('/api/auth/login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password }),
@@ -46,7 +48,7 @@ export const api = {
   },
 
   async sendVerificationCode(email: string, type: 'login' | 'register', password?: string, name?: string): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/send-code', {
+    const res = await fetch(apiUrl('/api/auth/send-code'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, type, password, name }),
@@ -55,7 +57,7 @@ export const api = {
   },
 
   async verifyCode(email: string, code: string, type?: 'login' | 'register'): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/verify-code', {
+    const res = await fetch(apiUrl('/api/auth/verify-code'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, code, type }),
@@ -66,7 +68,7 @@ export const api = {
   },
 
   async googleAuth(email: string, name?: string, avatar?: string, verified: boolean = true, termsAccepted: boolean = true): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/google', {
+    const res = await fetch(apiUrl('/api/auth/google'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, name, avatar, verified, termsAccepted }),
@@ -77,7 +79,7 @@ export const api = {
   },
 
   async guestLogin(): Promise<AuthResponse> {
-    const res = await fetch('/api/auth/guest', {
+    const res = await fetch(apiUrl('/api/auth/guest'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
     });
@@ -87,7 +89,7 @@ export const api = {
   },
 
   async getMe(): Promise<{ success: boolean; user?: UserProfile; message?: string }> {
-    const res = await fetch('/api/auth/me', {
+    const res = await fetch(apiUrl('/api/auth/me'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -95,7 +97,7 @@ export const api = {
 
   async logout(): Promise<void> {
     try {
-      await fetch('/api/auth/logout', {
+      await fetch(apiUrl('/api/auth/logout'), {
         method: 'POST',
         headers: this.getHeaders(),
       });
@@ -107,7 +109,7 @@ export const api = {
   },
 
   async syncUser(updates: Partial<UserProfile>): Promise<{ success: boolean; user?: UserProfile }> {
-    const res = await fetch('/api/user/sync', {
+    const res = await fetch(apiUrl('/api/user/sync'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify(updates),
@@ -115,7 +117,7 @@ export const api = {
     return res.json();
   },
 
-  // Activate Paid License Key (Unlocked by contacting 0110779908 / lord.plageius2@gmail.com and paying Ksh 400)
+  // Activate Paid License Key (Unlocked by contacting 0181267642 / lord.plageius2@gmail.com and paying Ksh 400)
   async activateLicense(activationCode: string): Promise<{
     success: boolean;
     message?: string;
@@ -125,7 +127,7 @@ export const api = {
     remainingAttempts?: number;
     retryAfterSeconds?: number;
   }> {
-    const res = await fetch('/api/license/activate', {
+    const res = await fetch(apiUrl('/api/license/activate'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ activationCode }),
@@ -142,7 +144,7 @@ export const api = {
     weekendResetIso: string;
     topBonuses: any[];
   }> {
-    const res = await fetch('/api/leaderboard', {
+    const res = await fetch(apiUrl('/api/leaderboard'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -154,7 +156,7 @@ export const api = {
     placement?: number;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/leaderboard/claim-weekend-reward', {
+    const res = await fetch(apiUrl('/api/leaderboard/claim-weekend-reward'), {
       method: 'POST',
       headers: this.getHeaders(),
     });
@@ -168,7 +170,7 @@ export const api = {
     userGuild?: any;
     userGuildRole?: string;
   }> {
-    const res = await fetch('/api/guilds', {
+    const res = await fetch(apiUrl('/api/guilds'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -191,7 +193,7 @@ export const api = {
     guild?: any;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/create', {
+    const res = await fetch(apiUrl('/api/guilds/create'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify(payload),
@@ -205,7 +207,7 @@ export const api = {
     guild?: any;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/join', {
+    const res = await fetch(apiUrl('/api/guilds/join'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ guildId }),
@@ -218,7 +220,7 @@ export const api = {
     message?: string;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/leave', {
+    const res = await fetch(apiUrl('/api/guilds/leave'), {
       method: 'POST',
       headers: this.getHeaders(),
     });
@@ -230,7 +232,7 @@ export const api = {
     message?: string;
     bulletin?: any[];
   }> {
-    const res = await fetch('/api/guilds/bulletin', {
+    const res = await fetch(apiUrl('/api/guilds/bulletin'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ guildId, text, category }),
@@ -246,7 +248,7 @@ export const api = {
     userContribution?: number;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/contribute-xp', {
+    const res = await fetch(apiUrl('/api/guilds/contribute-xp'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ amount, reason }),
@@ -260,7 +262,7 @@ export const api = {
     war: any;
     userContribution: number;
   }> {
-    const res = await fetch('/api/guilds/war', {
+    const res = await fetch(apiUrl('/api/guilds/war'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -272,7 +274,7 @@ export const api = {
     userContribution?: number;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/war/contribute', {
+    const res = await fetch(apiUrl('/api/guilds/war/contribute'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ amount, actionType }),
@@ -285,7 +287,7 @@ export const api = {
     message?: string;
     user?: UserProfile;
   }> {
-    const res = await fetch('/api/guilds/war/claim-reward', {
+    const res = await fetch(apiUrl('/api/guilds/war/claim-reward'), {
       method: 'POST',
       headers: this.getHeaders(),
     });
@@ -311,7 +313,7 @@ export const api = {
     promptEnhanced?: string;
     message?: string;
   }> {
-    const res = await fetch('/api/guilds/generate-sigil', {
+    const res = await fetch(apiUrl('/api/guilds/generate-sigil'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify(data),
@@ -325,7 +327,7 @@ export const api = {
     messages?: any[];
     message?: string;
   }> {
-    const res = await fetch(`/api/guilds/${guildId}/messages`, {
+    const res = await fetch(apiUrl(`/api/guilds/${guildId}/messages`), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -351,7 +353,7 @@ export const api = {
     chatMessage?: any;
     messages?: any[];
   }> {
-    const res = await fetch(`/api/guilds/${guildId}/messages`, {
+    const res = await fetch(apiUrl(`/api/guilds/${guildId}/messages`), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify(payload),
@@ -368,7 +370,7 @@ export const api = {
     reactions?: Record<string, number>;
     message?: string;
   }> {
-    const res = await fetch(`/api/guilds/${guildId}/messages/${messageId}/react`, {
+    const res = await fetch(apiUrl(`/api/guilds/${guildId}/messages/${messageId}/react`), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ emoji }),
@@ -384,7 +386,7 @@ export const api = {
     pinned?: boolean;
     message?: string;
   }> {
-    const res = await fetch(`/api/guilds/${guildId}/messages/${messageId}/pin`, {
+    const res = await fetch(apiUrl(`/api/guilds/${guildId}/messages/${messageId}/pin`), {
       method: 'POST',
       headers: this.getHeaders(),
     });
@@ -404,7 +406,7 @@ export const api = {
     sellableBatchPriceKes: number;
     ownerEmail: string;
   }> {
-    const res = await fetch('/api/admin/keys', {
+    const res = await fetch(apiUrl('/api/admin/keys'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -415,7 +417,7 @@ export const api = {
     message: string;
     keys: string[];
   }> {
-    const res = await fetch('/api/admin/generate-key', {
+    const res = await fetch(apiUrl('/api/admin/generate-key'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ customKey, quantity }),
@@ -428,7 +430,7 @@ export const api = {
     message: string;
     record?: LicenseKeyRecord;
   }> {
-    const res = await fetch('/api/admin/revoke-key', {
+    const res = await fetch(apiUrl('/api/admin/revoke-key'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ key, reason }),
@@ -440,7 +442,7 @@ export const api = {
     success: boolean;
     message: string;
   }> {
-    const res = await fetch('/api/admin/clear-lockout', {
+    const res = await fetch(apiUrl('/api/admin/clear-lockout'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ target }),
@@ -457,7 +459,7 @@ export const api = {
     phoneNumber?: string;
     user?: any;
   }> {
-    const res = await fetch('/api/god-mode/activate', {
+    const res = await fetch(apiUrl('/api/god-mode/activate'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ code }),
@@ -470,7 +472,7 @@ export const api = {
     message: string;
     keys: string[];
   }> {
-    const res = await fetch('/api/admin/generate-god-keys', {
+    const res = await fetch(apiUrl('/api/admin/generate-god-keys'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ quantity }),
@@ -483,7 +485,7 @@ export const api = {
     message: string;
     user?: any;
   }> {
-    const res = await fetch('/api/admin/grant-vip', {
+    const res = await fetch(apiUrl('/api/admin/grant-vip'), {
       method: 'POST',
       headers: this.getHeaders(),
       body: JSON.stringify({ targetEmail }),
@@ -496,7 +498,7 @@ export const api = {
     totalUsers: number;
     users: any[];
   }> {
-    const res = await fetch('/api/admin/users', {
+    const res = await fetch(apiUrl('/api/admin/users'), {
       headers: this.getHeaders(),
     });
     return res.json();
@@ -506,7 +508,7 @@ export const api = {
     success: boolean;
     data: any;
   }> {
-    const res = await fetch('/api/google/verification-status');
+    const res = await fetch(apiUrl('/api/google/verification-status'));
     return res.json();
   },
 
@@ -516,7 +518,7 @@ export const api = {
     referenceId: string;
     data: any;
   }> {
-    const res = await fetch('/api/google/upload-compliance', {
+    const res = await fetch(apiUrl('/api/google/upload-compliance'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ submissionNotes }),

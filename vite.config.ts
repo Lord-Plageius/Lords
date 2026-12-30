@@ -91,6 +91,31 @@ export default defineConfig(async (env): Promise<UserConfig> => {
           type: 'module',
         },
       }),
+      ...(process.env.DISABLE_HMR === 'true'
+        ? [
+            {
+              name: 'disable-hmr-client-ws',
+              apply: 'serve' as const,
+              enforce: 'post' as const,
+              transform(code: string, id: string) {
+                if (
+                  id.includes('vite/dist/client/client.mjs') ||
+                  id.includes('vite\\dist\\client\\client.mjs')
+                ) {
+                  return code
+                    .replace(
+                      'transport.connect(createHMRHandler(handleMessage));',
+                      '/* HMR WebSocket disabled via DISABLE_HMR=true */'
+                    )
+                    .replace(
+                      'ws.send(JSON.stringify(data));',
+                      'ws?.send(JSON.stringify(data));'
+                    );
+                }
+              },
+            },
+          ]
+        : []),
     ],
     resolve: {
       alias: {
@@ -102,6 +127,7 @@ export default defineConfig(async (env): Promise<UserConfig> => {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify - file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
+      ...(process.env.DISABLE_HMR === 'true' ? { ws: false as const } : {}),
       // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },

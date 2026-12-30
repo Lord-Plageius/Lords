@@ -6,7 +6,7 @@ service cloud.firestore {
     function isProjectOwner() {
       return request.auth != null && (
         request.auth.token.email == 'eliudblaker2@gmail.com' ||
-        request.auth.token.email == 'darthplageius2@gmail.com' ||
+        request.auth.token.email == 'darth.thechnologies2@gmail.com' ||
         request.auth.token.email == 'lord.plageius2@gmail.com'
       );
     }

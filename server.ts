@@ -831,7 +831,7 @@ function verifyKeySignature(key: string): boolean {
 }
 
 // Generate new cryptographically signed unhackable license key
-function generateUnhackableKey(batchId: string, issuer = 'darthplageius2@gmail.com'): StoredLicenseKey {
+function generateUnhackableKey(batchId: string, issuer = 'darth.thechnologies2@gmail.com'): StoredLicenseKey {
   // 32-character unambiguous charset (no 0, O, 1, I)
   const chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
   const seg = () => Array.from({ length: 4 }, () => chars[crypto.randomInt(chars.length)]).join('');
@@ -941,7 +941,7 @@ initialSeedKeys.forEach((k) => {
     signature: '',
     batchId: 'GENESIS-BATCH-1',
     createdAt: new Date().toISOString(),
-    createdBy: 'darthplageius2@gmail.com',
+    createdBy: 'darth.thechnologies2@gmail.com',
     status: 'active',
   });
 });
@@ -958,7 +958,7 @@ const initialGodModeKeys = [
   'GOD-250-ASCENSION-ALPHA',
   'GOD-250-OMNIPOTENCE-99',
   'DARTH-GOD-250-KENYA',
-  'UPGRADE-250-0110779908',
+  'UPGRADE-250-0181267642',
   'GODMODE-250-UNLOCKED',
   'SOLO-LEVEL-100-GOD',
   'LORD-PLAGEIUS-GOD-250',
@@ -970,9 +970,9 @@ initialGodModeKeys.forEach((key) => {
     signature: computeKeySignature(key),
     batchId: 'GOD-MODE-250-KES',
     createdAt: new Date().toISOString(),
-    createdBy: '0110779908 / lord.plageius2@gmail.com',
+    createdBy: '0181267642 / lord.plageius2@gmail.com',
     status: 'active',
-    notes: 'God Mode activation key - Ksh 250 payable to 0110779908',
+    notes: 'God Mode activation key - Ksh 250 payable to 0181267642',
   });
 });
 
@@ -988,7 +988,7 @@ function isOwnerEmail(email: string): boolean {
   const clean = email.toLowerCase().trim();
   return (
     clean === 'eliudblaker2@gmail.com' ||
-    clean === 'darthplageius2@gmail.com' ||
+    clean === 'darth.thechnologies2@gmail.com' ||
     clean === 'lord.plageius2@gmail.com'
   );
 }
@@ -1103,13 +1103,13 @@ eliudOwnerUser.tier = 'paid';
 eliudOwnerUser.isEmailVerified = true;
 usersDb.set('eliudblaker2@gmail.com', eliudOwnerUser);
 
-// Pre-populate Project Owner user: darthplageius2@gmail.com
-const ownerUser = createInitialUserData('darthplageius2@gmail.com', 'Darth Plageius', 'email');
+// Pre-populate Project Owner user: darth.thechnologies2@gmail.com
+const ownerUser = createInitialUserData('darth.thechnologies2@gmail.com', 'Darth Plageius', 'email');
 ownerUser.passwordHash = hashPassword('darth123');
 ownerUser.isOwner = true;
 ownerUser.role = 'owner';
 ownerUser.tier = 'paid';
-usersDb.set('darthplageius2@gmail.com', ownerUser);
+usersDb.set('darth.thechnologies2@gmail.com', ownerUser);
 
 // Pre-populate Project Owner secondary alias: lord.plageius2@gmail.com
 const ownerUserAlias = createInitialUserData('lord.plageius2@gmail.com', 'Lord Plageius', 'email');
@@ -1715,7 +1715,7 @@ app.get('/api/admin/keys', authenticateUser, requireProjectOwner, (req: Request,
     allKeyRecords: allKeys,
     securityAuditLogs: licenseSecurityAuditLogs.slice(-50).reverse(),
     sellableBatchPriceKes: 400,
-    ownerEmail: 'darthplageius2@gmail.com',
+    ownerEmail: 'darth.thechnologies2@gmail.com',
   });
 });
 
@@ -1838,7 +1838,7 @@ function applyGodModeToUser(user: StoredUser): void {
   usersDb.set(user.email, user);
 }
 
-// 3. God Mode / Sovereign Authority Elevation (Requires Ksh 250 via M-Pesa to 0110779908 for regular users)
+// 3. God Mode / Sovereign Authority Elevation (Requires Ksh 250 via M-Pesa to 0181267642 for regular users)
 app.post('/api/god-mode/activate', authenticateUser, async (req: Request, res: Response) => {
   const user = (req as any).currentUser as StoredUser;
   if (!user) {
@@ -1860,16 +1860,16 @@ app.post('/api/god-mode/activate', authenticateUser, async (req: Request, res: R
     });
   }
 
-  // Non-owner hunters MUST pay Ksh 250 to 0110779908
+  // Non-owner hunters MUST pay Ksh 250 to 0181267642
   if (!code || typeof code !== 'string' || !code.trim()) {
     return res.status(402).json({
       success: false,
       requiresPayment: true,
       price: 250,
       currency: 'KES',
-      phoneNumber: '0110779908',
+      phoneNumber: '0181267642',
       paymentMethod: 'Pochi la Biashara',
-      message: 'Sovereign God Mode requires a one-time payment of Ksh 250 to Pochi la Biashara 0110779908. Please provide your God Mode activation key or M-Pesa transaction reference.',
+      message: 'Sovereign God Mode requires a one-time payment of Ksh 250 to Pochi la Biashara 0181267642. Please provide your God Mode activation key or M-Pesa transaction reference.',
     });
   }
 
@@ -1894,7 +1894,7 @@ app.post('/api/god-mode/activate', authenticateUser, async (req: Request, res: R
       addSecurityAuditLog('TAMPER_DETECTED', user.email, user.email, `Forged God Mode key attempt: ${cleanCode}`);
       return res.status(400).json({
         success: false,
-        message: 'Invalid God Mode activation key. Keys are cryptographically issued by the system administrator upon receipt of Ksh 250 payment to Pochi la Biashara 0110779908.',
+        message: 'Invalid God Mode activation key. Keys are cryptographically issued by the system administrator upon receipt of Ksh 250 payment to Pochi la Biashara 0181267642.',
       });
     }
   }
@@ -1902,14 +1902,14 @@ app.post('/api/god-mode/activate', authenticateUser, async (req: Request, res: R
   if (keyRecord.status === 'revoked') {
     return res.status(403).json({
       success: false,
-      message: `This God Mode key was revoked: ${keyRecord.revokedReason || 'Contact Pochi la Biashara 0110779908'}.`,
+      message: `This God Mode key was revoked: ${keyRecord.revokedReason || 'Contact Pochi la Biashara 0181267642'}.`,
     });
   }
 
   if (keyRecord.status === 'redeemed' && keyRecord.redeemedBy !== user.email) {
     return res.status(409).json({
       success: false,
-      message: '🚫 KEY ALREADY REDEEMED: This activation key was already bound to another hunter. Licenses are single-use. Please send Ksh 250 to Pochi la Biashara 0110779908 to obtain your own key.',
+      message: '🚫 KEY ALREADY REDEEMED: This activation key was already bound to another hunter. Licenses are single-use. Please send Ksh 250 to Pochi la Biashara 0181267642 to obtain your own key.',
     });
   }
 
@@ -1927,7 +1927,7 @@ app.post('/api/god-mode/activate', authenticateUser, async (req: Request, res: R
   const { passwordHash, ...safeUser } = user;
   return res.json({
     success: true,
-    message: '⚡ SOVEREIGN GOD MODE ACTIVATED: Level 100, S-Rank, 999,999 Gold, 99 Double XP Charges & Supreme Omnipotence granted! Payment of Ksh 250 to Pochi la Biashara 0110779908 verified.',
+    message: '⚡ SOVEREIGN GOD MODE ACTIVATED: Level 100, S-Rank, 999,999 Gold, 99 Double XP Charges & Supreme Omnipotence granted! Payment of Ksh 250 to Pochi la Biashara 0181267642 verified.',
     user: safeUser,
   });
 });
@@ -1968,7 +1968,7 @@ app.post('/api/admin/generate-god-keys', authenticateUser, requireProjectOwner, 
       createdAt: new Date().toISOString(),
       createdBy: (req as any).currentUser.email,
       status: 'active',
-      notes: 'God Mode activation key - Ksh 250 payable to 0110779908',
+      notes: 'God Mode activation key - Ksh 250 payable to 0181267642',
     });
     created.push(fullKey);
   }
@@ -1999,7 +1999,7 @@ app.post('/api/admin/grant-vip', authenticateUser, requireProjectOwner, (req: Re
     signature: computeKeySignature(assignedKey),
     batchId: 'OWNER-DIRECT-GRANT',
     createdAt: new Date().toISOString(),
-    createdBy: 'darthplageius2@gmail.com',
+    createdBy: 'darth.thechnologies2@gmail.com',
     status: 'redeemed',
     redeemedBy: clean,
     redeemedAt: new Date().toISOString(),
@@ -2064,7 +2064,7 @@ app.post('/api/license/activate', authenticateUser, async (req: Request, res: Re
         success: false,
         locked: true,
         retryAfterSeconds: waitSec,
-        message: `🚨 SECURITY SHIELD ACTIVE: Too many failed activation attempts. Key redemption is locked for ${waitMin} minute(s) (${waitSec}s remaining). Genuine inquiries contact 0110779908 / lord.plageius2@gmail.com.`,
+        message: `🚨 SECURITY SHIELD ACTIVE: Too many failed activation attempts. Key redemption is locked for ${waitMin} minute(s) (${waitSec}s remaining). Genuine inquiries contact 0181267642 / lord.plageius2@gmail.com.`,
       });
     }
 
@@ -2115,7 +2115,7 @@ app.post('/api/license/activate', authenticateUser, async (req: Request, res: Re
         remainingAttempts: remainingTries,
         message:
           remainingTries > 0
-            ? `Invalid license key. Keys are cryptographically protected and issued exclusively upon payment of Ksh 400 (${remainingTries} attempt(s) remaining before security lockout). Contact 0110779908 or lord.plageius2@gmail.com.`
+            ? `Invalid license key. Keys are cryptographically protected and issued exclusively upon payment of Ksh 400 (${remainingTries} attempt(s) remaining before security lockout). Contact 0181267642 or lord.plageius2@gmail.com.`
             : '🚨 Security Lockout: 5 consecutive failed attempts detected. Key activation locked for 15 minutes.',
       });
     }
@@ -2172,7 +2172,7 @@ app.post('/api/license/activate', authenticateUser, async (req: Request, res: Re
         });
         return res.status(409).json({
           success: false,
-          message: `🚫 LICENSE ALREADY REDEEMED: This key was already activated and permanently bound to account ${maskedUser} on ${keyRecord.redeemedAt?.slice(0, 10)}. Software licenses are non-transferable and strictly single-use. To obtain your own key, pay Ksh 400 via M-Pesa (0110779908).`,
+          message: `🚫 LICENSE ALREADY REDEEMED: This key was already activated and permanently bound to account ${maskedUser} on ${keyRecord.redeemedAt?.slice(0, 10)}. Software licenses are non-transferable and strictly single-use. To obtain your own key, pay Ksh 400 via M-Pesa (0181267642).`,
         });
       }
     }
@@ -3564,7 +3564,7 @@ function generateLegalHtmlPage(title: string, subtitle: string, bodyContent: str
     </div>
     ${bodyContent}
     <div class="footer">
-      <div>Contact: <a href="mailto:darthplageius2@gmail.com">darthplageius2@gmail.com</a> | +254 110 779 908</div>
+      <div>Contact: <a href="mailto:darth.thechnologies2@gmail.com">darth.thechnologies2@gmail.com</a> | +254 181 267 642</div>
       <div><a href="/terms">Terms</a> &bull; <a href="/privacy">Privacy</a> &bull; <a href="/google-disclosure">Google API Policy</a></div>
     </div>
   </div>
@@ -3666,6 +3666,7 @@ async function startServer() {
           : {
               server: httpServer,
             },
+        ...(isHmrDisabled ? { ws: false as const } : {}),
       },
       appType: 'spa',
     });

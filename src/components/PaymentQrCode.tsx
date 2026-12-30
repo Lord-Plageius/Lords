@@ -58,7 +58,7 @@ export const PaymentQrCode: React.FC<PaymentQrCodeProps> = ({
     sound.play('uiClick');
     const link = document.createElement('a');
     link.href = qrDataUrl;
-    link.download = `pochi-0110779908-ksh${amount}.png`;
+    link.download = `pochi-0181267642-ksh${amount}.png`;
     link.click();
   };
 
@@ -75,7 +75,7 @@ export const PaymentQrCode: React.FC<PaymentQrCodeProps> = ({
               PAYMENT QR CODE
             </div>
             <div className="text-xs font-display font-bold text-white">
-              Pochi la Biashara: <span className="text-amber-300 font-mono">0110779908</span>
+              Pochi la Biashara: <span className="text-amber-300 font-mono">0181267642</span>
             </div>
           </div>
         </div>
@@ -125,7 +125,7 @@ export const PaymentQrCode: React.FC<PaymentQrCodeProps> = ({
               className="py-1.5 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-mono text-[11px] font-bold flex items-center gap-1.5 border border-slate-700 transition-colors"
             >
               {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3 text-amber-400" />}
-              <span>{copied ? 'Copied 0110779908!' : 'Copy 0110 779 908'}</span>
+              <span>{copied ? 'Copied 0181267642!' : 'Copy 0181 267 642'}</span>
             </button>
 
             <button
@@ -151,7 +151,7 @@ export const PaymentQrCode: React.FC<PaymentQrCodeProps> = ({
 
       <div className="mt-2.5 pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
         <span>Payment Method: <strong>Pochi la Biashara</strong></span>
-        <span className="text-emerald-400 font-medium">Recipient: 0110779908</span>
+        <span className="text-emerald-400 font-medium">Recipient: 0181267642</span>
       </div>
     </div>
   );

@@ -12,7 +12,7 @@ export const TrialBanner: React.FC<TrialBannerProps> = ({ user, onOpenUpgradeMod
 
   const isRealOwner = Boolean(
     user.email && (
-      user.email.toLowerCase().trim() === 'darthplageius2@gmail.com' ||
+      user.email.toLowerCase().trim() === 'darth.thechnologies2@gmail.com' ||
       user.email.toLowerCase().trim() === 'lord.plageius2@gmail.com'
     )
   );

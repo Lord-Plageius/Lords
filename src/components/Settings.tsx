@@ -99,7 +99,7 @@ export const Settings: React.FC<SettingsProps> = ({
   // Admin privileges & Project Owner status reserved exclusively for the system owner email
   const isOwner = Boolean(
     user?.email && (
-      user.email.toLowerCase().trim() === 'darthplageius2@gmail.com' ||
+      user.email.toLowerCase().trim() === 'darth.thechnologies2@gmail.com' ||
       user.email.toLowerCase().trim() === 'lord.plageius2@gmail.com'
     )
   );
@@ -124,7 +124,7 @@ export const Settings: React.FC<SettingsProps> = ({
           allKeyRecords: [] as LicenseKeyRecord[],
           securityAuditLogs: [] as LicenseSecurityLog[],
           sellableBatchPriceKes: 400,
-          ownerEmail: 'darthplageius2@gmail.com',
+          ownerEmail: 'darth.thechnologies2@gmail.com',
         })),
         api.getAdminUsers().catch(() => ({ success: false, users: [] })),
       ]);
@@ -431,7 +431,7 @@ export const Settings: React.FC<SettingsProps> = ({
                     </span>
                   </h3>
                   <p className="text-[11px] font-mono text-purple-300/80">
-                    Recognised Owner: <strong className="text-amber-300">darthplageius2@gmail.com</strong> • Cloud: <strong className="text-indigo-300">enhanced-entity-9c9s2</strong>
+                    Recognised Owner: <strong className="text-amber-300">darth.thechnologies2@gmail.com</strong> • Cloud: <strong className="text-indigo-300">enhanced-entity-9c9s2</strong>
                   </p>
                 </div>
               </div>

@@ -83,7 +83,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         }
         setErrorMessage(
           res.message ||
-            'Invalid license code. Please contact 0110779908 or lord.plageius2@gmail.com to obtain your activation key after paying Ksh 400.'
+            'Invalid license code. Please contact 0181267642 or lord.plageius2@gmail.com to obtain your activation key after paying Ksh 400.'
         );
       }
     } catch (err: any) {
@@ -184,12 +184,12 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 1
               </span>
               <h3 className="font-display text-sm font-bold text-white uppercase tracking-wide">
-                Pay via Pochi la Biashara (0110779908)
+                Pay via Pochi la Biashara (0181267642)
               </h3>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md font-bold uppercase">
-                POCHI LA BIASHARA: 0110779908
+                POCHI LA BIASHARA: 0181267642
               </span>
             </div>
           </div>
@@ -211,7 +211,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </div>
 
           <p className="text-xs text-slate-300 leading-relaxed font-sans">
-            For all payments, please pay to <strong className="text-amber-400 font-mono">Pochi la Biashara no 0110779908</strong>. Scan the dynamic QR code below with your phone camera or payment scanner to load the exact payment details instantly:
+            For all payments, please pay to <strong className="text-amber-400 font-mono">Pochi la Biashara no 0181267642</strong>. Scan the dynamic QR code below with your phone camera or payment scanner to load the exact payment details instantly:
           </p>
 
           {/* DYNAMIC QR CODE COMPONENT */}
@@ -251,7 +251,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   <Phone className="w-3 h-3" /> Call
                 </a>
                 <a
-                  href={`https://wa.me/254110779908?text=Hello%2C%20I%20have%20paid%20Ksh%20${APP_CONTACT.priceKes}%20to%20Pochi%20la%20Biashara%200110779908%20for%20PAID%20LICENSE.%20My%20email%20is%3A%20${encodeURIComponent(user?.email || '')}`}
+                  href={`https://wa.me/254181267642?text=Hello%2C%20I%20have%20paid%20Ksh%20${APP_CONTACT.priceKes}%20to%20Pochi%20la%20Biashara%200181267642%20for%20PAID%20LICENSE.%20My%20email%20is%3A%20${encodeURIComponent(user?.email || '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-mono text-[11px] font-bold text-center transition-colors flex items-center justify-center gap-1"
@@ -282,7 +282,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               </div>
 
               <a
-                href={`mailto:${APP_CONTACT.email}?subject=DARTH%20SYSTEM%20Pochi%20Payment%20Order&body=Hello%20Lord%20Plageius%2C%20I%20have%20sent%20payment%20to%20Pochi%20la%20Biashara%20no%200110779908.%20My%20email%20is%3A%20${user?.email || ''}`}
+                href={`mailto:${APP_CONTACT.email}?subject=DARTH%20SYSTEM%20Pochi%20Payment%20Order&body=Hello%20Lord%20Plageius%2C%20I%20have%20sent%20payment%20to%20Pochi%20la%20Biashara%20no%200181267642.%20My%20email%20is%3A%20${user?.email || ''}`}
                 className="w-full py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[11px] font-bold text-center transition-colors flex items-center justify-center gap-1"
               >
                 <Mail className="w-3 h-3" /> Send Email Notice
@@ -303,7 +303,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           </div>
 
           <p className="text-xs text-slate-400">
-            Enter the activation key you received after paying via <strong>Pochi la Biashara (0110779908)</strong>, or enter your 10-character transaction confirmation code (e.g. TK78XY8912) to unlock immediately.
+            Enter the activation key you received after paying via <strong>Pochi la Biashara (0181267642)</strong>, or enter your 10-character transaction confirmation code (e.g. TK78XY8912) to unlock immediately.
           </p>
 
           {errorMessage && (

@@ -668,7 +668,7 @@ export default function App() {
         onClose={() => setCheckInModalOpen(false)}
       />
 
-      {/* Paid Upgrade Modal (Ksh 400 - Contact 0110779908 / lord.plageius2@gmail.com) */}
+      {/* Paid Upgrade Modal (Ksh 400 - Contact 0181267642 / lord.plageius2@gmail.com) */}
       <UpgradeModal
         isOpen={upgradeModalOpen}
         onClose={() => setUpgradeModalOpen(false)}

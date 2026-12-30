@@ -47,7 +47,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       content: [
         'You may register an account using your email address and password or via third-party Single Sign-On (Google Sign-In provided through Firebase Authentication and Google Identity Services).',
         'When authenticating with Google, you grant DARTH SYSTEM permission to verify your email identity, display name, and avatar. All authentication credentials are encrypted using industry-standard protocols.',
-        'You are solely responsible for maintaining the confidentiality of your credentials, password, and session access. You must promptly notify system administrators at darthplageius2@gmail.com or lord.plageius2@gmail.com of any unauthorized compromise of your account.'
+        'You are solely responsible for maintaining the confidentiality of your credentials, password, and session access. You must promptly notify system administrators at darth.thechnologies2@gmail.com or lord.plageius2@gmail.com of any unauthorized compromise of your account.'
       ]
     },
     {
@@ -72,7 +72,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       id: 'payment-and-licenses',
       title: '6. Paid Version Licenses, Pricing & Refund Policy',
       content: [
-        'The lifetime Paid Version of DARTH SYSTEM is offered at a standard fee of Kenya Shillings Four Hundred (Ksh 400), payable via authorized mobile money channels (M-Pesa to 0110779908) or official administrator grant.',
+        'The lifetime Paid Version of DARTH SYSTEM is offered at a standard fee of Kenya Shillings Four Hundred (Ksh 400), payable via authorized mobile money channels (M-Pesa to 0181267642) or official administrator grant.',
         'Upon verified payment, the user receives an official 16-character alphanumeric license key (formatted as DARTH-XXXX-XXXX-XXXX) that permanently removes level restrictions, restores access to emergency rest shops, and unlocks S-Rank quest lines.',
         'Due to the digital and instantly consumable nature of activation codes, license key activations are non-refundable once applied to an account, except where mandated by statutory consumer protection regulations. In case of transfer requests or activation discrepancies, contact lord.plageius2@gmail.com.'
       ]
@@ -116,7 +116,7 @@ export const TERMS_OF_SERVICE: LegalDocument = {
       title: '11. Governing Law & Contact Information',
       content: [
         'These Terms and Conditions shall be governed by and construed in accordance with applicable laws governing digital consumer software and electronic commerce.',
-        'For legal inquiries, terms clarification, or support requests, contact: Email: lord.plageius2@gmail.com / darthplageius2@gmail.com | Phone: +254 110 779 908 | Project Owner: Darth Plageius.'
+        'For legal inquiries, terms clarification, or support requests, contact: Email: lord.plageius2@gmail.com / darth.thechnologies2@gmail.com | Phone: +254 181 267 642 | Project Owner: Darth Plageius.'
       ]
     }
   ]
@@ -188,7 +188,7 @@ export const PRIVACY_POLICY: LegalDocument = {
       id: 'contact-privacy',
       title: '7. Privacy Contact & Inquiries',
       content: [
-        'If you have questions or concerns regarding our privacy practices or Google API data compliance, contact: Email: lord.plageius2@gmail.com / darthplageius2@gmail.com | Phone: +254 110 779 908.'
+        'If you have questions or concerns regarding our privacy practices or Google API data compliance, contact: Email: lord.plageius2@gmail.com / darth.thechnologies2@gmail.com | Phone: +254 181 267 642.'
       ]
     }
   ]
@@ -253,7 +253,7 @@ export const LICENSE_TERMS: LegalDocument = {
       id: 'delivery',
       title: '2. Payment Channels & Key Delivery',
       content: [
-        'Official payments are made directly via M-Pesa to phone number 0110779908 (+254110779908) or via official direct administrative allocation.',
+        'Official payments are made directly via M-Pesa to phone number 0181267642 (+254181267642) or via official direct administrative allocation.',
         'Upon payment verification, an official 16-character alphanumeric key is generated and provided to the user for instant activation in the Upgrade Modal.'
       ]
     },
